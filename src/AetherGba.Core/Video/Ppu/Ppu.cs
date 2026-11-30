@@ -206,6 +206,55 @@ public sealed partial class Ppu
         }
     }
 
+    private static int DrawTileTextBackgroundCache(in ReadOnlySpan<byte> vram, int x, ushort hofs,
+        in TextBackgroundScanlineInfo bg, ref TextBackgroundCache cache)
+    {
+        bool is8Bpp = bg.IsSinglePalette;
+        var bgXStartOffset = x + hofs;
+        bgXStartOffset &= 0xff; //maybe wrong if size is bigger than 32
+        var tileX = bgXStartOffset >> 3; // div 8 to count tiles from offset
+        if (cache.TileX != tileX) //not in cache
+        {
+            int tileMapStartOffset = bg.TileMapStartOffset;
+            if (bg.XTiles > 32 && ((bgXStartOffset >> 8) & 1) != 0) // startOffset greater than pixels per map or SE length across AND xTiles > 32, if its 32 mirror the single X SE
+            {
+                tileMapStartOffset += 0x800; //move startOffset to next SE(map) start offset
+            }
+            var tileMapIndex = (bg.CurrentYTile << 5) + tileX; //yTile * 32(screenblock row size bytes) + tileX
+            var tileMapEntryOffset = tileMapStartOffset + (tileMapIndex << 1);
+            var tileMapEntry = Read16(in vram, tileMapEntryOffset);
+            var pixelY = bg.PixelYInTile;
+            if ((tileMapEntry & 0x800) != 0) pixelY = 7 - pixelY; //VFlip
+
+            var tileShift = is8Bpp ? 6 : 5;
+            var rowShift = is8Bpp ? 3 : 2;
+            var tileIndex = tileMapEntry & 0x03ff;
+            var yPixelOffset = bg.TileDataStartOffset + (tileIndex << tileShift) + (pixelY << rowShift);
+            cache.YPixelOffset = yPixelOffset;
+            cache.HFlip = (tileMapEntry & 0x400) != 0;
+            cache.TileX = tileX;
+            cache.PaletteBase = (tileMapEntry >> 12) << 4;
+        }
+
+        var pixelX = bgXStartOffset & 7;
+        //flip
+        if (cache.HFlip)
+        {
+            pixelX = 7 - pixelX;
+        }
+        //get pixel
+        if (is8Bpp)
+        {
+            return vram[cache.YPixelOffset + pixelX];
+        }
+
+        var packedPixels = vram[cache.YPixelOffset + (pixelX >> 1)]; //pal index
+        var pixel = (pixelX & 1) == 0
+            ? packedPixels & 0xf
+            : packedPixels >> 4;
+        return cache.PaletteBase + pixel;
+    }
+
     private unsafe void RenderMode0(int y)
     {
         var displayControl = _memory.Io.REG_DISPCNT;
@@ -242,6 +291,8 @@ public sealed partial class Ppu
             new(y, _memory.Io.REG_BG2VOFS, bgControls[2]),
             new(y, _memory.Io.REG_BG3VOFS, bgControls[3])
         ];
+        Span<TextBackgroundCache> bgCache = stackalloc TextBackgroundCache[4];
+        foreach (ref var cache in bgCache) cache.TileX = -1;
 
         var spriteCount = 0;
         Span<ScanlineSpriteInfo> spriteBuffer = stackalloc ScanlineSpriteInfo[128];
@@ -289,7 +340,8 @@ public sealed partial class Ppu
                 }
 
                 var isSinglePalette = bgScanlineInfo[bgIdx].IsSinglePalette;
-                var paletteIndex = RenderTiledTextBackground(in vram, x, in bgScanlineInfo[bgIdx], hofsTable[bgIdx]);
+                var paletteIndex = DrawTileTextBackgroundCache(in vram, x, hofsTable[bgIdx], in bgScanlineInfo[bgIdx], ref bgCache[bgIdx]);
+                //var paletteIndex = RenderTiledTextBackground(in vram, x, in bgScanlineInfo[bgIdx], hofsTable[bgIdx]);
 
                 if (paletteIndex == 0)
                 {
@@ -540,7 +592,7 @@ public sealed partial class Ppu
         {
             tileMapStartOffset += 0x800; //move startOffset to next SE(map) start offset
         }
-        bgXStartOffset &= 0xff;
+        bgXStartOffset &= 0xff; //maybe wrong if size is bigger than 32
 
         var tileX = bgXStartOffset >> 3; // div 8 to count tiles from offset
         var pixelXInTile = bgXStartOffset & 7; // modulo 8 for pixel 0-7 on x axis

@@ -328,24 +328,20 @@ public sealed partial class Ppu
                     }
                 }
             }
-            //integrate
-            var inWin0YRange = SpecialEffectsHelper.TryGetWindowRange(windowNum: 0, y, displayControl,
-                _memory.Io.REG_WIN0H,
-                _memory.Io.REG_WIN0V,
-                out byte win0StartX,
-                out uint win0XThreshold);
-            var inWin1YRange = SpecialEffectsHelper.TryGetWindowRange(windowNum: 1, y, displayControl,
+            if (SpecialEffectsHelper.TryGetWindowRange(windowNum: 1, y, displayControl,
                 _memory.Io.REG_WIN1H,
                 _memory.Io.REG_WIN1V,
                 out byte win1StartX,
-                out uint win1XThreshold);
-
-            if (inWin1YRange)
+                out uint win1XThreshold))
             {
                 FillWindowRange(winMasks, win1StartX, win1XThreshold, (byte)((winIn >> 8) & 0x3f));
             }
 
-            if (inWin0YRange)
+            if (SpecialEffectsHelper.TryGetWindowRange(windowNum: 0, y, displayControl,
+                _memory.Io.REG_WIN0H,
+                _memory.Io.REG_WIN0V,
+                out byte win0StartX,
+                out uint win0XThreshold))
             {
                 FillWindowRange(winMasks, win0StartX, win0XThreshold, (byte)(winIn & 0x3f));
             }

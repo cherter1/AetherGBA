@@ -231,28 +231,38 @@ public sealed partial class Ppu
             var tileIndex = tileMapEntry & 0x03ff;
             var yPixelOffset = bg.TileDataStartOffset + (tileIndex << tileShift) + (pixelY << rowShift);
             cache.YPixelOffset = yPixelOffset;
-            cache.HFlip = (tileMapEntry & 0x400) != 0;
+            cache.HFlipMask = (tileMapEntry & 0x400) != 0 ? 7 : 0;
             cache.TileX = tileX;
             cache.PaletteBase = (tileMapEntry >> 12) << 4;
         }
 
-        var pixelX = bgXStartOffset & 7;
-        //flip
-        if (cache.HFlip)
-        {
-            pixelX = 7 - pixelX;
-        }
-        //get pixel
+        var pixelX = (bgXStartOffset & 7) ^ cache.HFlipMask;
         if (is8Bpp)
         {
             return vram[cache.YPixelOffset + pixelX];
         }
 
         var packedPixels = vram[cache.YPixelOffset + (pixelX >> 1)]; //pal index
-        var pixel = (pixelX & 1) == 0
-            ? packedPixels & 0xf
-            : packedPixels >> 4;
+        // if odd pixelX top 4 bits else low 4 bits
+        var pixel = (packedPixels >> ((pixelX & 1) << 2)) & 0xf;
         return cache.PaletteBase + pixel;
+    }
+
+    private static void FillWindowRange(Span<byte> winMasks, int startX, uint xThreshold, byte mask)
+    {
+        uint endX = unchecked((uint)startX + xThreshold);
+        bool wraps = endX < (uint)startX;
+        int clippedEndX = (int)Math.Min(endX, (uint)winMasks.Length);
+        if (wraps)
+        {
+            winMasks[..clippedEndX].Fill(mask);
+            clippedEndX = winMasks.Length;
+        }
+
+        if (startX < clippedEndX)
+        {
+            winMasks[startX..clippedEndX].Fill(mask);
+        }
     }
 
     private unsafe void RenderMode0(int y)
@@ -307,8 +317,42 @@ public sealed partial class Ppu
         ReadOnlySpan<byte> vram = new(_memory.Vram, 0x18000); //Explicit slice with full Length of VRAM to help JIT eliminate bounds checks
         Span<ObjPixel> objPixels = stackalloc ObjPixel[ScreenWidth];
         DrawObjScanline(in vram, visibleSprites, displayControl, objPixels);
+        Span<byte> winMasks = stackalloc byte[ScreenWidth];
+        if ((displayControl & 0xe000) == 0)
+        {
+            winMasks.Fill(0x3f);
+        }
+        else
+        {
+            var winIn = _memory.Io.REG_WININ;
+            var winOut = _memory.Io.REG_WINOUT;
+            winMasks.Fill((byte)(winOut & 0x3f));
+            if (objWinEnabled)
+            {
+                byte objWinMask = (byte)((winOut >> 8) & 0x3f);
+                for (int x = 0; x < winMasks.Length; x++)
+                {
+                    if (_objectWindowMask[x] == objWinMask)
+                    {
+                        winMasks[x] = objWinMask;
+                    }
+                }
+            }
+
+            if (inWin1YRange)
+            {
+                FillWindowRange(winMasks, win1StartX, win1XThreshold, (byte)((winIn >> 8) & 0x3f));
+            }
+
+            if (inWin0YRange)
+            {
+                FillWindowRange(winMasks, win0StartX, win0XThreshold, (byte)(winIn & 0x3f));
+            }
+        }
         for (var x = 0; x < ScreenWidth; x++)
         {
+            var winMask = winMasks[x];
+            /*
             var winMask = 0b111111;
             if ((displayControl & 0xe000) != 0) //bits 15-13 are window enable bits
             {
@@ -326,6 +370,7 @@ public sealed partial class Ppu
                     winMask = (_memory.Io.REG_WINOUT >> 8) & 0x3f;
                 }
             }
+            */
 
             ushort hiBgrColor, loBgrColor = hiBgrColor = 0x8000;
             BlendTargetOneType hiColorSource = BlendTargetOneType.Backdrop;

@@ -4,6 +4,6 @@ public struct TextBackgroundCache
 {
     public int TileX;
     public int YPixelOffset;
-    public bool HFlip;
+    public int HFlipMask;
     public int PaletteBase;
 }

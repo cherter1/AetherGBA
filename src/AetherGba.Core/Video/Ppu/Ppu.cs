@@ -170,7 +170,7 @@ public sealed partial class Ppu
         }
     }
 
-    private static void DrawObjScanline(in ReadOnlySpan<byte> vram, ReadOnlySpan<ScanlineSpriteInfo> sprites,
+    private void DrawObjScanline(ReadOnlySpan<ScanlineSpriteInfo> sprites,
         ushort displayControl, Span<ObjPixel> objPixels)
     {
         objPixels.Clear();
@@ -196,8 +196,8 @@ public sealed partial class Ppu
                 }
 
                 int paletteEntry = sprite.IsAffine
-                    ? RenderAffineSprite(in vram, in sprite, x, 4, displayControl)
-                    : RenderRegularSprite(in vram, in sprite, x, 4);
+                    ? RenderAffineSprite(in sprite, x, 4, displayControl)
+                    : RenderRegularSprite(in sprite, x, 4);
                 if (paletteEntry != 0)
                 {
                     pixel = new ObjPixel((byte)(paletteBase + paletteEntry), sprite.Priority, sprite.Mode);
@@ -206,8 +206,7 @@ public sealed partial class Ppu
         }
     }
 
-    private static int DrawTileTextBackgroundCache(in ReadOnlySpan<byte> vram, int x, ushort hofs,
-        in TextBackgroundScanlineInfo bg, ref TextBackgroundCache cache)
+    private unsafe int DrawTileTextBackgroundCache(int x, ushort hofs, in TextBackgroundScanlineInfo bg, ref TextBackgroundCache cache)
     {
         bool is8Bpp = bg.IsSinglePalette;
         var bgXStartOffset = x + hofs;
@@ -222,7 +221,8 @@ public sealed partial class Ppu
             }
             var tileMapIndex = (bg.CurrentYTile << 5) + tileX; //yTile * 32(screenblock row size bytes) + tileX
             var tileMapEntryOffset = tileMapStartOffset + (tileMapIndex << 1);
-            var tileMapEntry = Read16(in vram, tileMapEntryOffset);
+            //var tileMapEntry = Read16(in vram, tileMapEntryOffset);
+            var tileMapEntry = *(ushort*)(_memory.Vram + tileMapEntryOffset);
             var pixelY = bg.PixelYInTile;
             if ((tileMapEntry & 0x800) != 0) pixelY = 7 - pixelY; //VFlip
 
@@ -239,13 +239,14 @@ public sealed partial class Ppu
         var pixelX = (bgXStartOffset & 7) ^ cache.HFlipMask;
         if (is8Bpp)
         {
-            return vram[cache.YPixelOffset + pixelX];
+            return _memory.Vram[cache.YPixelOffset + pixelX];
         }
 
-        var packedPixels = vram[cache.YPixelOffset + (pixelX >> 1)]; //pal index
+        var packedPixels = _memory.Vram[cache.YPixelOffset + (pixelX >> 1)]; //pal index
         // if odd pixelX top 4 bits else low 4 bits
-        var pixel = (packedPixels >> ((pixelX & 1) << 2)) & 0xf;
-        return cache.PaletteBase + pixel;
+        var paletteIdx = (packedPixels >> ((pixelX & 1) << 2)) & 0xf;
+        return paletteIdx == 0 ? 0 : cache.PaletteBase + paletteIdx;
+        //return cache.PaletteBase + paletteIdx;
     }
 
     private static void FillWindowRange(Span<byte> winMasks, int startX, uint xThreshold, byte mask)
@@ -268,16 +269,6 @@ public sealed partial class Ppu
     private unsafe void RenderMode0(int y)
     {
         var displayControl = _memory.Io.REG_DISPCNT;
-        var inWin0YRange = SpecialEffectsHelper.TryGetWindowRange(windowNum: 0, y, displayControl,
-            _memory.Io.REG_WIN0H,
-            _memory.Io.REG_WIN0V,
-            out byte win0StartX,
-            out uint win0XThreshold);
-        var inWin1YRange = SpecialEffectsHelper.TryGetWindowRange(windowNum: 1, y, displayControl,
-            _memory.Io.REG_WIN1H,
-            _memory.Io.REG_WIN1V,
-            out byte win1StartX,
-            out uint win1XThreshold);
 
         var objWinEnabled = (displayControl & 0x8000) != 0; //bit 15 for objWindow enabled
         if (objWinEnabled) _objectWindowMask.AsSpan().Clear(); //clear previous scanLines objWin mask
@@ -296,10 +287,10 @@ public sealed partial class Ppu
         Span<int> activeBgs = bgOutputBuffer[..enabledBgCount];
         ReadOnlySpan<TextBackgroundScanlineInfo> bgScanlineInfo =
         [
-            new(y, _memory.Io.REG_BG0VOFS, bgControls[0]),
-            new(y, _memory.Io.REG_BG1VOFS, bgControls[1]),
-            new(y, _memory.Io.REG_BG2VOFS, bgControls[2]),
-            new(y, _memory.Io.REG_BG3VOFS, bgControls[3])
+            new(y, _memory.Io.REG_BG0VOFS, _memory.Io.REG_BG0CNT),
+            new(y, _memory.Io.REG_BG1VOFS, _memory.Io.REG_BG1CNT),
+            new(y, _memory.Io.REG_BG2VOFS, _memory.Io.REG_BG2CNT),
+            new(y, _memory.Io.REG_BG3VOFS, _memory.Io.REG_BG3CNT)
         ];
         Span<TextBackgroundCache> bgCache = stackalloc TextBackgroundCache[4];
         foreach (ref var cache in bgCache) cache.TileX = -1;
@@ -314,9 +305,8 @@ public sealed partial class Ppu
         Span<ScanlineSpriteInfo> visibleSprites = spriteBuffer[..spriteCount];
         SortSpriteIndicesByPriority(visibleSprites);
 
-        ReadOnlySpan<byte> vram = new(_memory.Vram, 0x18000); //Explicit slice with full Length of VRAM to help JIT eliminate bounds checks
         Span<ObjPixel> objPixels = stackalloc ObjPixel[ScreenWidth];
-        DrawObjScanline(in vram, visibleSprites, displayControl, objPixels);
+        DrawObjScanline(visibleSprites, displayControl, objPixels);
         Span<byte> winMasks = stackalloc byte[ScreenWidth];
         if ((displayControl & 0xe000) == 0)
         {
@@ -338,6 +328,17 @@ public sealed partial class Ppu
                     }
                 }
             }
+            //integrate
+            var inWin0YRange = SpecialEffectsHelper.TryGetWindowRange(windowNum: 0, y, displayControl,
+                _memory.Io.REG_WIN0H,
+                _memory.Io.REG_WIN0V,
+                out byte win0StartX,
+                out uint win0XThreshold);
+            var inWin1YRange = SpecialEffectsHelper.TryGetWindowRange(windowNum: 1, y, displayControl,
+                _memory.Io.REG_WIN1H,
+                _memory.Io.REG_WIN1V,
+                out byte win1StartX,
+                out uint win1XThreshold);
 
             if (inWin1YRange)
             {
@@ -384,18 +385,9 @@ public sealed partial class Ppu
                     continue;
                 }
 
-                var isSinglePalette = bgScanlineInfo[bgIdx].IsSinglePalette;
-                var paletteIndex = DrawTileTextBackgroundCache(in vram, x, hofsTable[bgIdx], in bgScanlineInfo[bgIdx], ref bgCache[bgIdx]);
-                //var paletteIndex = RenderTiledTextBackground(in vram, x, in bgScanlineInfo[bgIdx], hofsTable[bgIdx]);
+                var paletteIndex = DrawTileTextBackgroundCache(x, hofsTable[bgIdx], in bgScanlineInfo[bgIdx], ref bgCache[bgIdx]);
 
-                if (paletteIndex == 0)
-                {
-                    continue;
-                }
-                if (!isSinglePalette && (paletteIndex & 0xf) == 0) //mod 16 cuz if zero index of any palette color is transparent in 4bpp mode
-                {
-                    continue;
-                }
+                if (paletteIndex == 0) continue;
 
                 var offset = paletteIndex << 1; // mul 2 because each palette entry is 2 bytes
                 var bgrColor = *(ushort*)(_memory.PaletteRam + offset);
@@ -404,13 +396,13 @@ public sealed partial class Ppu
                 {
                     hiBgrColor = bgrColor;
                     hiColorSource = (BlendTargetOneType)(1 << bgIdx);
-                    hiPriorityLine = bgControls[bgIdx] & 0b11;
+                    hiPriorityLine = bgScanlineInfo[bgIdx].Priority;
                     continue;
                 }
 
                 loBgrColor = bgrColor;
                 loColorSource = (BlendTargetTwoType)(1 << (bgIdx + 8));
-                loPriorityLine = bgControls[bgIdx] & 0b11;
+                loPriorityLine = bgScanlineInfo[bgIdx].Priority;
                 break;
             }
 
@@ -468,7 +460,7 @@ public sealed partial class Ppu
         }
     }
 
-    private static int RenderAffineSprite(in ReadOnlySpan<byte> vram, in ScanlineSpriteInfo sprite, int x, int priorityLine, ushort displayControl)
+    private unsafe int RenderAffineSprite(in ScanlineSpriteInfo sprite, int x, int priorityLine, ushort displayControl)
     {
         var spriteXPos = x - sprite.XCoord;
 
@@ -519,14 +511,14 @@ public sealed partial class Ppu
         var sourceTileOffset = 0x10000 + (sourceMapTileNumber * (sprite.SinglePalette ? 0x40 : 0x20));
         var sourcePixOffset = sourceTileOffset + yPixelOffset + (sourceXPixelNumber >> (sprite.SinglePalette ? 0 : 1)); //divide x by 2 if 4bpp
         var sourceObjPaletteIndex = sprite.SinglePalette
-            ? vram[sourcePixOffset]
+            ? _memory.Vram[sourcePixOffset]
             : (sourceXPixelNumber & 1) == 0
-                ? vram[sourcePixOffset] & 0xf
-                : vram[sourcePixOffset] >> 4;
+                ? _memory.Vram[sourcePixOffset] & 0xf
+                : _memory.Vram[sourcePixOffset] >> 4;
         return sourceObjPaletteIndex;
     }
 
-    private static int SampleAffineSpritePixel(in ReadOnlySpan<byte> vram, in ScanlineSpriteInfo sprite, int x, ushort displayControl, int canvasWidth)
+    private unsafe int SampleAffineSpritePixel(in ScanlineSpriteInfo sprite, int x, ushort displayControl, int canvasWidth)
     {
         int relativeX = x - canvasWidth / 2;
         int relativeY = sprite.RelativeY; //for now YPixelOffset is relativeY for rotational sprites
@@ -569,14 +561,14 @@ public sealed partial class Ppu
         var sourceTileOffset = 0x10000 + (sourceMapTileNumber * (sprite.SinglePalette ? 0x40 : 0x20));
         var sourcePixOffset = sourceTileOffset + yPixelOffset + (sourceXPixelNumber >> (sprite.SinglePalette ? 0 : 1)); //divide x by 2 if 4bpp
         var sourceObjPaletteIndex = sprite.SinglePalette
-            ? vram[sourcePixOffset]
+            ? _memory.Vram[sourcePixOffset]
             : (sourceXPixelNumber & 1) == 0
-                ? vram[sourcePixOffset] & 0xf
-                : vram[sourcePixOffset] >> 4;
+                ? _memory.Vram[sourcePixOffset] & 0xf
+                : _memory.Vram[sourcePixOffset] >> 4;
         return sourceObjPaletteIndex;
     }
 
-    private static int RenderRegularSprite(in ReadOnlySpan<byte> vram, in ScanlineSpriteInfo sprite, int x, int priorityLine)
+    private unsafe int RenderRegularSprite(in ScanlineSpriteInfo sprite, int x, int priorityLine)
     {
         var spriteXPos = x - sprite.XCoord;
 
@@ -597,15 +589,15 @@ public sealed partial class Ppu
         var currentTileOffset = 0x10000 + (currentMapTileNumber * (sprite.SinglePalette ? 0x40 : 0x20));
         var currentPixOffset = currentTileOffset + sprite.YPixelOffset + (currentXPixelNumber >> (sprite.SinglePalette ? 0 : 1)); //divide x by 2 if 4bpp
         var objPaletteIndex = sprite.SinglePalette
-            ? vram[currentPixOffset]
+            ? _memory.Vram[currentPixOffset]
             : (currentXPixelNumber & 1) == 0
-                ? vram[currentPixOffset] & 0xf
-                : vram[currentPixOffset] >> 4;
+                ? _memory.Vram[currentPixOffset] & 0xf
+                : _memory.Vram[currentPixOffset] >> 4;
 
         return objPaletteIndex;
     }
 
-    private static int SampleRegularSpritePixel(in ReadOnlySpan<byte> vram, in ScanlineSpriteInfo sprite, int x)
+    private unsafe int SampleRegularSpritePixel(in ScanlineSpriteInfo sprite, int x)
     {
         var spriteX = x - sprite.XCoord;
 
@@ -620,10 +612,10 @@ public sealed partial class Ppu
         var currentTileOffset = 0x10000 + (currentMapTileNumber * (sprite.SinglePalette ? 0x40 : 0x20));
         var currentPixOffset = currentTileOffset + sprite.YPixelOffset + (currentXPixelNumber >> (sprite.SinglePalette ? 0 : 1)); //divide x by 2 if 4bpp
         var objPaletteIndex = sprite.SinglePalette
-            ? vram[currentPixOffset]
+            ? _memory.Vram[currentPixOffset]
             : (currentXPixelNumber & 1) == 0
-                ? vram[currentPixOffset] & 0xf
-                : vram[currentPixOffset] >> 4;
+                ? _memory.Vram[currentPixOffset] & 0xf
+                : _memory.Vram[currentPixOffset] >> 4;
 
         return objPaletteIndex;
     }
@@ -755,7 +747,7 @@ public sealed partial class Ppu
 
         ReadOnlySpan<byte> vram = new (_memory.Vram, 0x18000); //Explicit slice with full Length of VRAM to help JIT eliminate bounds checks
         Span<ObjPixel> objPixels = stackalloc ObjPixel[ScreenWidth];
-        DrawObjScanline(in vram, visibleSprites, displayControl, objPixels);
+        DrawObjScanline(visibleSprites, displayControl, objPixels);
         for (int x = 0; x < ScreenWidth; x++)
         {
             var winMask = 0b111111;
@@ -973,7 +965,7 @@ public sealed partial class Ppu
 
         ReadOnlySpan<byte> vram = new (_memory.Vram, 0x18000); //Explicit slice with full Length of VRAM to help JIT eliminate bounds checks
         Span<ObjPixel> objPixels = stackalloc ObjPixel[ScreenWidth];
-        DrawObjScanline(in vram, visibleSprites, displayControl, objPixels);
+        DrawObjScanline(visibleSprites, displayControl, objPixels);
         for (int x = 0; x < ScreenWidth; x++)
         {
             var winMask = 0b111111;
@@ -1234,7 +1226,7 @@ public sealed partial class Ppu
     }
 
     private readonly byte[] _objectWindowMask = new byte[ScreenWidth];
-    private unsafe void RasterizeObjWindowSprite(in ScanlineSpriteInfo sprite, ushort displayControl)
+    private void RasterizeObjWindowSprite(in ScanlineSpriteInfo sprite, ushort displayControl)
     {
         int canvasWidth = sprite.XTiles * 8;
 
@@ -1247,12 +1239,11 @@ public sealed partial class Ppu
 
         int startX = Math.Max(spriteX, 0);
         int endX = Math.Min(spriteX + canvasWidth, ScreenWidth);
-        ReadOnlySpan<byte> vram = new (_memory.Vram, 0x18000);
         for (int x = startX; x < endX; x++)
         {
             int paletteIndex = sprite.IsAffine
-                ? SampleAffineSpritePixel(in vram, in sprite, x, displayControl, canvasWidth)
-                : SampleRegularSpritePixel(in vram, in sprite, x);
+                ? SampleAffineSpritePixel(in sprite, x, displayControl, canvasWidth)
+                : SampleRegularSpritePixel(in sprite, x);
 
             if (paletteIndex != 0)
             {

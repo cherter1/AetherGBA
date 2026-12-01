@@ -33,12 +33,22 @@ public sealed partial class Arm7Tdmi
         Registers = new RegisterBank();
         Registers.InitializeForGba();
 
+        /*
+        Registers.SetCpsr(new ProgramStatusRegister
+        {
+            Mode = CpuMode.System,
+            IrqDisable = false,
+            ThumbState = false
+        });
+        */
+        
         Registers.Cpsr = new ProgramStatusRegister
         {
             Mode = CpuMode.System,
             IrqDisable = false,
             ThumbState = false
         };
+        
 
         Registers.ProgramCounter = 0u;
     }
@@ -52,10 +62,6 @@ public sealed partial class Arm7Tdmi
         }
 
         Cycles = 0;
-        if (Registers.ProgramCounter >= 0x08000000)
-        {
-            var x = 1;
-        }
         if (Registers.Cpsr.ThumbState)
         {
             StepThumb();
@@ -167,6 +173,18 @@ public sealed partial class Arm7Tdmi
             Carry = Registers.Cpsr.Carry,
             Overflow = Registers.Cpsr.Overflow
         };
+        /*
+        Registers.SetCpsr(new ProgramStatusRegister
+        {
+            Mode = CpuMode.Irq,
+            IrqDisable = true,
+            ThumbState = false,
+            Negative = Registers.Cpsr.Negative,
+            Zero = Registers.Cpsr.Zero,
+            Carry = Registers.Cpsr.Carry,
+            Overflow = Registers.Cpsr.Overflow
+        });
+        */
         //TODO reg mode
         Registers[14] = nextInstructionAddress + 4u;
     }
@@ -174,6 +192,11 @@ public sealed partial class Arm7Tdmi
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void UpdateNz(uint result)
     {
+        /*
+        var reg = Registers;
+        reg.Negative = (result & 0x80000000) != 0;
+        reg.Zero = result == 0;
+        */
         Registers.Cpsr.Negative = (result & 0x80000000) != 0;
         Registers.Cpsr.Zero = result == 0;
     }
@@ -181,18 +204,22 @@ public sealed partial class Arm7Tdmi
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void SetCarry(bool carry) =>
         Registers.Cpsr.Carry = carry;
+        //Registers.Carry = carry;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void SetOverflow(bool overflow) =>
         Registers.Cpsr.Overflow = overflow;
+        //Registers.Overflow = overflow;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void SetNegative(bool negative) =>
         Registers.Cpsr.Negative = negative;
+        //Registers.Negative = negative;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void SetZero(bool zero) =>
         Registers.Cpsr.Zero = zero;
+        //Registers.Zero = zero;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void UpdateArithmeticFlags(uint left, uint right, uint result, bool subtraction)
@@ -210,6 +237,22 @@ public sealed partial class Arm7Tdmi
             Registers.Cpsr.Carry = result < left || result < right;
             Registers.Cpsr.Overflow = (~(left ^ right) & (left ^ result) & 0x80000000) != 0;
         }
+        /*
+        var reg = Registers;
+        reg.Negative = (result & 0x80000000) != 0;
+        reg.Zero = result == 0;
+
+        if (subtraction)
+        {
+            reg.Carry = left >= right;
+            reg.Overflow = ((left ^ right) & (left ^ result) & 0x80000000) != 0;
+        }
+        else
+        {
+            reg.Carry = result < left || result < right;
+            reg.Overflow = (~(left ^ right) & (left ^ result) & 0x80000000) != 0;
+        }
+        */
     }
 
     internal uint ShiftLeft(uint value, int amount, out bool carryOut)
@@ -218,6 +261,7 @@ public sealed partial class Arm7Tdmi
         {
             case 0:
                 carryOut = Registers.Cpsr.Carry;
+                //carryOut = Registers.Carry;
                 return value;
             case >= 32:
                 //last bit shifted out if == 32 otherwise always no carry out
@@ -235,6 +279,7 @@ public sealed partial class Arm7Tdmi
         {
             case 0 when registerShift:
                 carryOut = Registers.Cpsr.Carry;
+                //carryOut = Registers.Carry;
                 return value;
             case 0:
                 carryOut = BitUtils.IsBitSet(value, 31);
@@ -258,6 +303,7 @@ public sealed partial class Arm7Tdmi
                 return carryOut ? 0xFFFFFFFF : 0;
             case 0:
                 carryOut = Registers.Cpsr.Carry;
+                //carryOut = Registers.Carry;
                 return value;
             default:
                 carryOut = ((value >> (amount - 1)) & 1U) != 0;
@@ -272,12 +318,14 @@ public sealed partial class Arm7Tdmi
             carryOut = BitUtils.IsBitSet(value, 0);
             var rotated = BitUtils.RotateRight(value, 1);
             rotated = BitUtils.SetBit(rotated, 31, Registers.Cpsr.Carry);
+            //rotated = BitUtils.SetBit(rotated, 31, Registers.Carry);
             return rotated;
         }
 
         var result = BitUtils.RotateRight(value, amount);
         carryOut = amount == 0 ?
             Registers.Cpsr.Carry : //when rs == 0 carry remains unchanged
+            //Registers.Carry : //when rs == 0 carry remains unchanged
             BitUtils.IsBitSet(result, 31);
         return result;
     }

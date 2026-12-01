@@ -58,7 +58,7 @@ public static partial class ArmOps
         if (forcePsrOrUser && !BitUtils.IsBitSet(instruction, 15)) // system banked registers if r15 not in list and S=1
         {
             //TODO Mode
-            cpu.Registers.Cpsr.Mode = CpuMode.System;
+            cpu.Registers.Mode = CpuMode.System;
         }
 
         uint address = startAddress;
@@ -89,7 +89,7 @@ public static partial class ArmOps
         if (forcePsrOrUser && !BitUtils.IsBitSet(instruction, 15))
         {
             //TODO mode
-            cpu.Registers.Cpsr.Mode = currentMode;
+            cpu.Registers.Mode = currentMode;
         }
 
         if (isWriteback && !BitUtils.IsBitSet(instruction, rn)) // no writeback for ldm if rn is in Rlist
@@ -151,7 +151,7 @@ public static partial class ArmOps
         if (forcePsrOrUser && !BitUtils.IsBitSet(instruction, 15)) // system banked registers if r15 not in list and S=1
         {
             //TODO Mode
-            cpu.Registers.Cpsr.Mode = CpuMode.System;
+            cpu.Registers.Mode = CpuMode.System;
         }
 
         uint address = startAddress;
@@ -183,7 +183,7 @@ public static partial class ArmOps
         if (forcePsrOrUser && !BitUtils.IsBitSet(instruction, 15))
         {
             //TODO mode
-            cpu.Registers.Cpsr.Mode = currentMode;
+            cpu.Registers.Mode = currentMode;
         }
 
         if (isWriteback)

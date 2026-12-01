@@ -30,7 +30,7 @@ public static partial class ThumbOps
         var result = (uint)(sourceValue << offset);
         if (offset != 0)
         {
-            cpu.Registers.Cpsr.Carry = BitUtils.IsBitSet((uint)sourceValue, 32 - offset);
+            cpu.Registers.Carry = BitUtils.IsBitSet((uint)sourceValue, 32 - offset);
         }
 
         cpu.Registers[rd] = result;
@@ -50,12 +50,12 @@ public static partial class ThumbOps
         if (offset == 0)
         {
             result = 0;
-            cpu.Registers.Cpsr.Carry = BitUtils.IsBitSet((uint)sourceValue, 31);
+            cpu.Registers.Carry = BitUtils.IsBitSet((uint)sourceValue, 31);
         }
         else
         {
             result = (uint)(sourceValue >>> offset);
-            cpu.Registers.Cpsr.Carry = BitUtils.IsBitSet((uint)sourceValue, offset - 1);
+            cpu.Registers.Carry = BitUtils.IsBitSet((uint)sourceValue, offset - 1);
         }
 
         cpu.Registers[rd] = result;
@@ -76,12 +76,12 @@ public static partial class ThumbOps
         {
             var carryOut = BitUtils.IsBitSet((uint)sourceValue, 31);
             result = carryOut ? 0xFFFFFFFF : 0;
-            cpu.Registers.Cpsr.Carry = carryOut;
+            cpu.Registers.Carry = carryOut;
         }
         else
         {
             result = (uint)(sourceValue >> offset);
-            cpu.Registers.Cpsr.Carry = BitUtils.IsBitSet((uint)sourceValue, offset - 1);
+            cpu.Registers.Carry = BitUtils.IsBitSet((uint)sourceValue, offset - 1);
         }
 
         cpu.Registers[rd] = result;
@@ -208,7 +208,7 @@ public static partial class ThumbOps
 
         var shiftAmount = (int)(cpu.Registers[rs] & 0xFF);
         var result = cpu.ShiftLeft(cpu.Registers[rd], shiftAmount, out bool carryOut);
-        cpu.Registers.Cpsr.Carry = carryOut;
+        cpu.Registers.Carry = carryOut;
         cpu.UpdateNz(result);
         cpu.Registers[rd] = result;
 
@@ -223,7 +223,7 @@ public static partial class ThumbOps
 
         var shiftAmount = (int)(cpu.Registers[rs] & 0xFF);
         var result = cpu.ShiftRightLogical(cpu.Registers[rd], shiftAmount, true, out var carryOut);
-        cpu.Registers.Cpsr.Carry = carryOut;
+        cpu.Registers.Carry = carryOut;
         cpu.UpdateNz(result);
         cpu.Registers[rd] = result;
 
@@ -238,7 +238,7 @@ public static partial class ThumbOps
 
         var shiftAmount = (int)(cpu.Registers[rs] & 0xFF);
         var result = cpu.ShiftRightArithmetic(cpu.Registers[rd], shiftAmount, true, out var carryOut);
-        cpu.Registers.Cpsr.Carry = carryOut;
+        cpu.Registers.Carry = carryOut;
         cpu.UpdateNz(result);
         cpu.Registers[rd] = result;
 
@@ -250,12 +250,12 @@ public static partial class ThumbOps
     {
         var rd = instruction & 0b111;
         var rs = (instruction >> 3) & 0b111;
-        var cy = cpu.Registers.Cpsr.Carry ? 1u : 0u;
+        var cy = cpu.Registers.Carry ? 1u : 0u;
 
         var wide = (ulong)cpu.Registers[rd] + cpu.Registers[rs] + cy;
         var result = (uint)wide;
         cpu.UpdateArithmeticFlags(cpu.Registers[rd], cpu.Registers[rs], result, subtraction: false);
-        cpu.Registers.Cpsr.Carry = wide >> 32 != 0;
+        cpu.Registers.Carry = wide >> 32 != 0;
         cpu.Registers[rd] = result;
 
         cpu.Cycles += cpu.Bus.GetCpuAccessCycles(cpu.Registers.ProgramCounter, AccessWidth.Halfword, sequential: true);
@@ -265,12 +265,12 @@ public static partial class ThumbOps
     {
         var rd = instruction & 0b111;
         var rs = (instruction >> 3) & 0b111;
-        var cy = cpu.Registers.Cpsr.Carry ? 1u : 0u;
+        var cy = cpu.Registers.Carry ? 1u : 0u;
 
         var longResult = (ulong)cpu.Registers[rd] - cpu.Registers[rs] + cy - 1u;
         var result = (uint)longResult;
         cpu.UpdateArithmeticFlags(cpu.Registers[rd], cpu.Registers[rs], result, subtraction: true);
-        cpu.Registers.Cpsr.Carry = (long)longResult >= 0;
+        cpu.Registers.Carry = (long)longResult >= 0;
         cpu.Registers[rd] = result;
 
         cpu.Cycles += cpu.Bus.GetCpuAccessCycles(cpu.Registers.ProgramCounter, AccessWidth.Halfword, sequential: true);
@@ -286,7 +286,7 @@ public static partial class ThumbOps
         cpu.UpdateNz(result);
         if (shiftAmount != 0)
         {
-            cpu.Registers.Cpsr.Carry = carryOut;
+            cpu.Registers.Carry = carryOut;
         }
         cpu.Registers[rd] = result;
 
@@ -360,7 +360,7 @@ public static partial class ThumbOps
         var result = multiplierOperand * cpu.Registers[rs];
         cpu.Registers[rd] = result;
         cpu.UpdateNz(result);
-        cpu.Registers.Cpsr.Carry = false;
+        cpu.Registers.Carry = false;
 
         cpu.Cycles += Arm7Tdmi.GetMultiplierArrayCycles(multiplierOperand, false); //mI cycles
         cpu.Cycles += cpu.Bus.GetCpuAccessCycles(cpu.Registers.ProgramCounter, AccessWidth.Halfword, sequential: true);

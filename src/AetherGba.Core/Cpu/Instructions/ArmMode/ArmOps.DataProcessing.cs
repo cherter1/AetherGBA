@@ -32,7 +32,7 @@ public static partial class ArmOps
         if (setFlags)
         {
             cpu.UpdateNz(result);
-            cpu.Registers.Cpsr.Carry = carryOut;
+            cpu.Registers.Carry = carryOut;
         }
 
         if (rd == 15)
@@ -64,7 +64,7 @@ public static partial class ArmOps
         if (setFlags)
         {
             cpu.UpdateNz(result);
-            cpu.Registers.Cpsr.Carry = carryOut;
+            cpu.Registers.Carry = carryOut;
         }
 
         if (rd == 15)
@@ -95,7 +95,7 @@ public static partial class ArmOps
         if (setFlags)
         {
             cpu.UpdateNz(result);
-            cpu.Registers.Cpsr.Carry = carryOut;
+            cpu.Registers.Carry = carryOut;
         }
 
         if (rd == 15)
@@ -127,7 +127,7 @@ public static partial class ArmOps
         if (setFlags)
         {
             cpu.UpdateNz(result);
-            cpu.Registers.Cpsr.Carry = carryOut;
+            cpu.Registers.Carry = carryOut;
         }
 
         if (rd == 15)
@@ -159,7 +159,7 @@ public static partial class ArmOps
         {
             if (rd == 15)
             {
-                cpu.Registers.Cpsr = cpu.Registers.GetSpsr();
+                cpu.Registers.SetCpsr(cpu.Registers.GetSpsr());
             }
             else
             {
@@ -197,7 +197,7 @@ public static partial class ArmOps
         {
             if (rd == 15)
             {
-                cpu.Registers.Cpsr = cpu.Registers.GetSpsr();
+                cpu.Registers.SetCpsr(cpu.Registers.GetSpsr());
             }
             else
             {
@@ -349,7 +349,7 @@ public static partial class ArmOps
         {
             cpu.UpdateArithmeticFlags(op1, op2, result, subtraction: false);
             //Set Carry after to set it correctly
-            cpu.Registers.Cpsr.Carry = wide >> 32 != 0;
+            cpu.Registers.Carry = wide >> 32 != 0;
         }
 
         if (rd == 15)
@@ -384,7 +384,7 @@ public static partial class ArmOps
         {
             cpu.UpdateArithmeticFlags(op1, op2, result, subtraction: false);
             //Set Carry after to set it correctly
-            cpu.Registers.Cpsr.Carry = wide >> 32 != 0;
+            cpu.Registers.Carry = wide >> 32 != 0;
         }
 
         if (rd == 15)
@@ -419,7 +419,7 @@ public static partial class ArmOps
         {
             cpu.UpdateArithmeticFlags(op1, op2, result, subtraction: true);
             //Set Carry after to set it correctly
-            cpu.Registers.Cpsr.Carry = (long)wide >= 0;
+            cpu.Registers.Carry = (long)wide >= 0;
         }
 
         if (rd == 15)
@@ -454,7 +454,7 @@ public static partial class ArmOps
         {
             cpu.UpdateArithmeticFlags(op1, op2, result, subtraction: true);
             //Set Carry after to set it correctly
-            cpu.Registers.Cpsr.Carry = (long)wide >= 0;
+            cpu.Registers.Carry = (long)wide >= 0;
         }
 
         if (rd == 15)
@@ -489,7 +489,7 @@ public static partial class ArmOps
         {
             cpu.UpdateArithmeticFlags(op2, op1, result, subtraction: true);
             //Set Carry after to set it correctly
-            cpu.Registers.Cpsr.Carry = (long)wide >= 0;
+            cpu.Registers.Carry = (long)wide >= 0;
         }
 
         if (rd == 15)
@@ -524,7 +524,7 @@ public static partial class ArmOps
         {
             cpu.UpdateArithmeticFlags(op2, op1, result, subtraction: true);
             //Set Carry after to set it correctly
-            cpu.Registers.Cpsr.Carry = (long)wide >= 0;
+            cpu.Registers.Carry = (long)wide >= 0;
         }
 
         if (rd == 15)
@@ -552,7 +552,7 @@ public static partial class ArmOps
         var result = op1 & op2; //TST
 
         cpu.UpdateNz(result);
-        cpu.Registers.Cpsr.Carry = carryOut;
+        cpu.Registers.Carry = carryOut;
 
         if (rd == 15)
         {
@@ -579,7 +579,7 @@ public static partial class ArmOps
         var result = op1 & op2; //TST
 
         cpu.UpdateNz(result);
-        cpu.Registers.Cpsr.Carry = carryOut;
+        cpu.Registers.Carry = carryOut;
 
         if (rd == 15)
         {
@@ -606,7 +606,7 @@ public static partial class ArmOps
         var result = op1 ^ op2; //TEQ
 
         cpu.UpdateNz(result);
-        cpu.Registers.Cpsr.Carry = carryOut;
+        cpu.Registers.Carry = carryOut;
 
         if (rd == 15)
         {
@@ -633,7 +633,7 @@ public static partial class ArmOps
         var result = op1 ^ op2; //TEQ
 
         cpu.UpdateNz(result);
-        cpu.Registers.Cpsr.Carry = carryOut;
+        cpu.Registers.Carry = carryOut;
 
         if (rd == 15)
         {
@@ -666,7 +666,7 @@ public static partial class ArmOps
             var oldMode = cpu.Registers.Cpsr.Mode;
             if (oldMode != CpuMode.User && oldMode != CpuMode.System)
             {
-                cpu.Registers.Cpsr = cpu.Registers.GetSpsr();
+                cpu.Registers.SetCpsr(cpu.Registers.GetSpsr());
             }
 
             //simulates pipeline flush adding extra cycle S cycle and N cycle
@@ -698,7 +698,7 @@ public static partial class ArmOps
             var oldMode = cpu.Registers.Cpsr.Mode;
             if (oldMode != CpuMode.User && oldMode != CpuMode.System)
             {
-                cpu.Registers.Cpsr = cpu.Registers.GetSpsr();
+                cpu.Registers.SetCpsr(cpu.Registers.GetSpsr());
             }
 
             //simulates pipeline flush adding extra cycle S cycle and N cycle
@@ -780,7 +780,7 @@ public static partial class ArmOps
         if (setFlags)
         {
             cpu.UpdateNz(result);
-            cpu.Registers.Cpsr.Carry = carryOut;
+            cpu.Registers.Carry = carryOut;
         }
 
         if (rd == 15)
@@ -812,7 +812,7 @@ public static partial class ArmOps
         if (setFlags)
         {
             cpu.UpdateNz(result);
-            cpu.Registers.Cpsr.Carry = carryOut;
+            cpu.Registers.Carry = carryOut;
         }
 
         if (rd == 15)
@@ -837,14 +837,14 @@ public static partial class ArmOps
         if (setFlags)
         {
             cpu.UpdateNz(op2);
-            cpu.Registers.Cpsr.Carry = carryOut;
+            cpu.Registers.Carry = carryOut;
         }
 
         if (rd == 15)
         {
             if (setFlags)
             {
-                cpu.Registers.Cpsr = cpu.Registers.GetSpsr();
+                cpu.Registers.SetCpsr(cpu.Registers.GetSpsr());
                 //TODO mode
             }
             //simulates pipeline flush adding extra cycle S cycle and N cycle
@@ -869,14 +869,14 @@ public static partial class ArmOps
         if (setFlags)
         {
             cpu.UpdateNz(op2);
-            cpu.Registers.Cpsr.Carry = carryOut;
+            cpu.Registers.Carry = carryOut;
         }
 
         if (rd == 15)
         {
             if (setFlags)
             {
-                cpu.Registers.Cpsr = cpu.Registers.GetSpsr();
+                cpu.Registers.SetCpsr(cpu.Registers.GetSpsr());
                 //TODO mode
             }
             //simulates pipeline flush adding extra cycle S cycle and N cycle
@@ -906,7 +906,7 @@ public static partial class ArmOps
         if (setFlags)
         {
             cpu.UpdateNz(result);
-            cpu.Registers.Cpsr.Carry = carryOut;
+            cpu.Registers.Carry = carryOut;
         }
 
         if (rd == 15)
@@ -938,7 +938,7 @@ public static partial class ArmOps
         if (setFlags)
         {
             cpu.UpdateNz(result);
-            cpu.Registers.Cpsr.Carry = carryOut;
+            cpu.Registers.Carry = carryOut;
         }
 
         if (rd == 15)
@@ -964,7 +964,7 @@ public static partial class ArmOps
         if (setFlags)
         {
             cpu.UpdateNz(result);
-            cpu.Registers.Cpsr.Carry = carryOut;
+            cpu.Registers.Carry = carryOut;
         }
 
         if (rd == 15)
@@ -992,7 +992,7 @@ public static partial class ArmOps
         if (setFlags)
         {
             cpu.UpdateNz(result);
-            cpu.Registers.Cpsr.Carry = carryOut;
+            cpu.Registers.Carry = carryOut;
         }
 
         if (rd == 15)

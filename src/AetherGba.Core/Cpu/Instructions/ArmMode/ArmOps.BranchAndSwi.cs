@@ -47,7 +47,7 @@ public static partial class ArmOps
         var rn = (int)instruction & 0xF;
         var target = cpu.Registers[rn];
 
-        cpu.Registers.Cpsr.ThumbState = (target & 1) != 0;
+        cpu.Registers.ThumbState = (target & 1) != 0;
 
         target &= ~1u; //clear bit 0 because to realign memory
         cpu.Registers.ProgramCounter = target;
@@ -70,7 +70,7 @@ public static partial class ArmOps
         newCpsr = BitUtils.SetBit(newCpsr, 5, false); //disable thumb
 
         //TODO: mode
-        cpu.Registers.Cpsr = ProgramStatusRegister.FromUInt32(newCpsr);
+        cpu.Registers.SetCpsr(ProgramStatusRegister.FromUInt32(newCpsr));
         cpu.Registers[14] = cpu.Registers.ProgramCounter;
         cpu.Registers.ProgramCounter = 0x8; //vector address 0x8
 

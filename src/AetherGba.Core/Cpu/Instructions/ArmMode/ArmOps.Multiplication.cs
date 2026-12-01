@@ -25,8 +25,8 @@ public static partial class ArmOps
 
         if (setFlags)
         {
-            cpu.Registers.Cpsr.Negative = (result & 0x80000000) != 0;
-            cpu.Registers.Cpsr.Zero = result == 0;
+            cpu.Registers.Negative = (result & 0x80000000) != 0;
+            cpu.Registers.Zero = result == 0;
         }
 
         // 1S + mI cycles
@@ -48,8 +48,8 @@ public static partial class ArmOps
 
         if (setFlags)
         {
-            cpu.Registers.Cpsr.Negative = (result & 0x80000000) != 0;
-            cpu.Registers.Cpsr.Zero = result == 0;
+            cpu.Registers.Negative = (result & 0x80000000) != 0;
+            cpu.Registers.Zero = result == 0;
         }
 
         // 1S + (m + 1)I cycles
@@ -73,8 +73,8 @@ public static partial class ArmOps
 
         if (setFlags)
         {
-            cpu.Registers.Cpsr.Negative = ((res >> 32) & 0x80000000) != 0;
-            cpu.Registers.Cpsr.Zero = res == 0;
+            cpu.Registers.Negative = ((res >> 32) & 0x80000000) != 0;
+            cpu.Registers.Zero = res == 0;
         }
 
         // 1S + (m + 1)I cycles
@@ -100,8 +100,8 @@ public static partial class ArmOps
 
         if (setFlags)
         {
-            cpu.Registers.Cpsr.Negative = ((res >> 32) & 0x80000000) != 0;
-            cpu.Registers.Cpsr.Zero = res == 0;
+            cpu.Registers.Negative = ((res >> 32) & 0x80000000) != 0;
+            cpu.Registers.Zero = res == 0;
         }
 
         //1S + (m+2)I cycles
@@ -125,8 +125,8 @@ public static partial class ArmOps
 
         if (setFlags)
         {
-            cpu.Registers.Cpsr.Negative = ((res >> 32) & 0x80000000) != 0;
-            cpu.Registers.Cpsr.Zero = res == 0;
+            cpu.Registers.Negative = ((res >> 32) & 0x80000000) != 0;
+            cpu.Registers.Zero = res == 0;
         }
 
         // 1S + (m + 1)I cycles
@@ -152,8 +152,8 @@ public static partial class ArmOps
 
         if (setFlags)
         {
-            cpu.Registers.Cpsr.Negative = ((res >> 32) & 0x80000000) != 0;
-            cpu.Registers.Cpsr.Zero = res == 0;
+            cpu.Registers.Negative = ((res >> 32) & 0x80000000) != 0;
+            cpu.Registers.Zero = res == 0;
         }
 
         //1S + (m+2)I cycles

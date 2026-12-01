@@ -73,7 +73,7 @@ public static partial class ThumbOps
 
         var setThumb = (target & 1) != 0;
 
-        cpu.Registers.Cpsr.ThumbState = setThumb;
+        cpu.Registers.ThumbState = setThumb;
 
         //32 bit align if entering arm else 16 bit aligned
         target &= setThumb ? ~1u : ~3u;
@@ -93,9 +93,11 @@ public static partial class ThumbOps
         cpu.Registers.SetSpsr(CpuMode.Supervisor, cpu.Registers.Cpsr);
 
         //todo mode
-        cpu.Registers.Cpsr.Mode = CpuMode.Supervisor;
-        cpu.Registers.Cpsr.IrqDisable = true;
-        cpu.Registers.Cpsr.ThumbState = false;
+        var cpsr = cpu.Registers.Cpsr;
+        cpsr.Mode = CpuMode.Supervisor;
+        cpsr.IrqDisable = true;
+        cpsr.ThumbState = false;
+        cpu.Registers.SetCpsr(cpsr);
 
         cpu.Registers[14] = cpu.Registers.ProgramCounter;
         cpu.Registers.ProgramCounter = 0x8; //vector address 0x8

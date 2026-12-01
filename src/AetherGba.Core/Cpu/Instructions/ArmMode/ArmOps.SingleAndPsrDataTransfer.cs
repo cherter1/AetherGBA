@@ -160,7 +160,7 @@ public static partial class ArmOps
         else
         {
             //TODO: Mode
-            cpu.Registers.Cpsr = status;
+            cpu.Registers.SetCpsr(status);
         }
 
         //1S cycle
@@ -192,7 +192,7 @@ public static partial class ArmOps
         else
         {
             //TODO: Mode
-            cpu.Registers.Cpsr = status;
+            cpu.Registers.SetCpsr(status);
         }
 
         //1S cycle

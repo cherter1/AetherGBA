@@ -33,6 +33,9 @@ public sealed class Registers
     internal bool Negative { get => _cpsr.Negative; set => _cpsr.Negative = value; }
     internal bool Overflow { get => _cpsr.Overflow; set => _cpsr.Overflow = value; }
     internal bool Zero { get => _cpsr.Zero; set => _cpsr.Zero = value; }
+    internal bool ThumbState { get => _cpsr.ThumbState; set => _cpsr.ThumbState = value; }
+    //temp \/
+    internal CpuMode Mode { get => _cpsr.Mode; set => _cpsr.Mode = value; }
 
     private static int GetSpLrBank(CpuMode mode) => mode switch
     {

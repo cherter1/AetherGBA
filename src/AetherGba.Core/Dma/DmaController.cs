@@ -7,7 +7,7 @@ namespace AetherGba.Core.Dma;
 
 public sealed class DmaController
 {
-    public uint PendImmMask = 0;
+    public uint PendImmMask;
     public bool HasPendingImmediate => (PendImmMask & 0b1111) != 0;
     internal readonly DmaChannel[] Channels;
     private readonly InterruptController _interrupts;
@@ -18,7 +18,6 @@ public sealed class DmaController
         Channels = Enumerable.Range(0, 4).Select((_, index) => new DmaChannel(memory, index)).ToArray();
     }
 
-    public int OtherDmaCount;
     public void RunDmas(DmaTimingType timingType, GbaBus bus)
     {
         foreach (var channel in Channels)
@@ -29,7 +28,6 @@ public sealed class DmaController
                 continue;
             }
 
-            //OtherDmaCount++;
             if (timingType is DmaTimingType.VBlank or DmaTimingType.Hblank)
             {
                 channel.LengthInternal = channel.Count;
@@ -41,8 +39,6 @@ public sealed class DmaController
                 channel.LengthInternal = 0x10000;
             }
 
-            //var channelControl = channel.Control;
-
             var destIncType = (channel.Control >> 5) & 0b11;
             var sourceIncType = (channel.Control >> 7) & 0b11;
             var repeat = ((channel.Control >> 9) & 1) == 1;
@@ -50,9 +46,6 @@ public sealed class DmaController
 
             var originalLength = channel.LengthInternal;
             var unitSize = is32BitCopy ? 4u : 2u;
-
-            //Console.WriteLine($"Writing Dma {index}, type: {timingType}");
-            //Console.WriteLine($"control: 0x{channel.Control:x4}, src: 0x{channel.SourceInternal:x8}, dest: 0x{channel.DestinationInternal:x8}, unitSize: {unitSize}, count: {channel.LengthInternal}");
 
             for (; channel.LengthInternal > 0; channel.LengthInternal--)
             {
@@ -108,13 +101,9 @@ public sealed class DmaController
         }
     }
 
-    public int CounterImm;
     public void RunImmediateDma(GbaBus bus)
     {
-        //PendImmMask = 0;
-
         while (PendImmMask != 0)
-        //foreach (var channel in Channels)
         {
             int idx = BitOperations.TrailingZeroCount(PendImmMask);
             PendImmMask &= ~(1u << idx);
@@ -122,12 +111,9 @@ public sealed class DmaController
 
             if (!channel.Enabled) continue;
 
-            //CounterImm++;
             channel.Enabled = false;
-            //var channelControl = channel.Control;
             channel.Control = (ushort)BitUtils.SetBit(channel.Control, 15, false);
 
-            //var index = Array.IndexOf(Channels, channel);
             if (idx == 3 && channel.LengthInternal == 0)
             {
                 channel.LengthInternal = 0x10000;
@@ -139,10 +125,6 @@ public sealed class DmaController
 
             var originalLength = channel.LengthInternal;
             var unitSize = is32BitCopy ? 4u : 2u;
-
-            //Console.WriteLine($"ImmDma Count {CounterImm}");
-            //Console.WriteLine($"Writing Dma {index}, type: {timingType}");
-            //Console.WriteLine($"control: 0x{channel.Control:x4}, src: 0x{channel.SourceInternal:x8}, dest: 0x{channel.DestinationInternal:x8}, unitSize: {unitSize}, count: {channel.LengthInternal}");
 
             for (; channel.LengthInternal > 0; channel.LengthInternal--)
             {

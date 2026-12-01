@@ -33,22 +33,12 @@ public sealed partial class Arm7Tdmi
         Registers = new Registers();
         Registers.InitializeForGba();
 
-        
         Registers.SetCpsr(new ProgramStatusRegister
         {
             Mode = CpuMode.System,
             IrqDisable = false,
             ThumbState = false
         });
-        
-        /*
-        Registers.Cpsr = new ProgramStatusRegister
-        {
-            Mode = CpuMode.System,
-            IrqDisable = false,
-            ThumbState = false
-        };
-        */
 
         Registers.ProgramCounter = 0u;
     }
@@ -163,19 +153,6 @@ public sealed partial class Arm7Tdmi
         var nextInstructionAddress = Registers.ProgramCounter;
         Registers.ProgramCounter = 0x18;
         Registers.SetSpsr(CpuMode.Irq, Registers.Cpsr);
-        /*
-        Registers.Cpsr = new ProgramStatusRegister
-        {
-            Mode = CpuMode.Irq,
-            IrqDisable = true,
-            ThumbState = false,
-            Negative = Registers.Cpsr.Negative,
-            Zero = Registers.Cpsr.Zero,
-            Carry = Registers.Cpsr.Carry,
-            Overflow = Registers.Cpsr.Overflow
-        };
-        */
-        
         Registers.SetCpsr(new ProgramStatusRegister
         {
             Mode = CpuMode.Irq,
@@ -186,7 +163,6 @@ public sealed partial class Arm7Tdmi
             Carry = Registers.Cpsr.Carry,
             Overflow = Registers.Cpsr.Overflow
         });
-        
         //TODO reg mode
         Registers[14] = nextInstructionAddress + 4u;
     }
@@ -194,54 +170,30 @@ public sealed partial class Arm7Tdmi
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void UpdateNz(uint result)
     {
-        
         var reg = Registers;
         reg.Negative = (result & 0x80000000) != 0;
         reg.Zero = result == 0;
-        
-        //Registers.Cpsr.Negative = (result & 0x80000000) != 0;
-        //Registers.Cpsr.Zero = result == 0;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void SetCarry(bool carry) =>
-        //Registers.Cpsr.Carry = carry;
         Registers.Carry = carry;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void SetOverflow(bool overflow) =>
-        //Registers.Cpsr.Overflow = overflow;
         Registers.Overflow = overflow;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void SetNegative(bool negative) =>
-        //Registers.Cpsr.Negative = negative;
         Registers.Negative = negative;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void SetZero(bool zero) =>
-        //Registers.Cpsr.Zero = zero;
         Registers.Zero = zero;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void UpdateArithmeticFlags(uint left, uint right, uint result, bool subtraction)
     {
-        /*
-        Registers.Cpsr.Negative = (result & 0x80000000) != 0;
-        Registers.Cpsr.Zero = result == 0;
-
-        if (subtraction)
-        {
-            Registers.Cpsr.Carry = left >= right;
-            Registers.Cpsr.Overflow = ((left ^ right) & (left ^ result) & 0x80000000) != 0;
-        }
-        else
-        {
-            Registers.Cpsr.Carry = result < left || result < right;
-            Registers.Cpsr.Overflow = (~(left ^ right) & (left ^ result) & 0x80000000) != 0;
-        }
-        */
-        
         var reg = Registers;
         reg.Negative = (result & 0x80000000) != 0;
         reg.Zero = result == 0;
@@ -256,7 +208,6 @@ public sealed partial class Arm7Tdmi
             reg.Carry = result < left || result < right;
             reg.Overflow = (~(left ^ right) & (left ^ result) & 0x80000000) != 0;
         }
-        
     }
 
     internal uint ShiftLeft(uint value, int amount, out bool carryOut)

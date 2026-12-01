@@ -322,7 +322,7 @@ public sealed partial class Ppu
                 byte objWinMask = (byte)((winOut >> 8) & 0x3f);
                 for (int x = 0; x < winMasks.Length; x++)
                 {
-                    if (_objectWindowMask[x] == objWinMask)
+                    if (_objectWindowMask[x] != 0)
                     {
                         winMasks[x] = objWinMask;
                     }
@@ -346,6 +346,8 @@ public sealed partial class Ppu
                 FillWindowRange(winMasks, win0StartX, win0XThreshold, (byte)(winIn & 0x3f));
             }
         }
+
+        ushort* scanline = FrameBuffer.Pix + y * ScreenWidth;
         for (var x = 0; x < ScreenWidth; x++)
         {
             var winMask = winMasks[x];
@@ -452,7 +454,8 @@ public sealed partial class Ppu
                 }
             }
 
-            FrameBuffer.SetPixel(x, y, hiBgrColor);
+            scanline[x] = (ushort)(hiBgrColor | 0x8000);
+            //FrameBuffer.SetPixel(x, y, hiBgrColor);
         }
     }
 

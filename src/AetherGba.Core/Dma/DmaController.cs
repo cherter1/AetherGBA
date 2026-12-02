@@ -46,7 +46,17 @@ public sealed class DmaController
 
             var originalLength = channel.LengthInternal;
             var unitSize = is32BitCopy ? 4u : 2u;
-
+            var byteCount = (originalLength << 1) << ((channel.Control >> 10) & 1); //bit 10 - 32bitCopy, length * 2 or 4 depending on that
+            var delta = sourceIncType == 0 ? byteCount : (~byteCount + 1);
+            /*
+             * scenario table
+             * d|   0         |   1         |   2            |   3
+             * 0| sS,dS       | sS,dE       | sE,dS(singleU) | sS,dS
+             * 1| sE,dS       | sE,dE       | sE,dS(singleU) | sE,dS
+             * 2| sS,dS(fill) | sS,dE(fill) | sS,dS(singleU) | sS,dS(fill)
+             * 3| ILLEGALLLL
+             * s
+             */
             for (; channel.LengthInternal > 0; channel.LengthInternal--)
             {
                 if (is32BitCopy)

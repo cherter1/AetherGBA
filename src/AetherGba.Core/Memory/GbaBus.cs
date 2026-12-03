@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using AetherGba.Core.Bios;
+using AetherGba.Core.Dma;
 using AetherGba.Core.Video.Ppu;
 using GbaCartridge = AetherGba.Core.Cartridge.Cartridge;
 
@@ -316,6 +317,84 @@ public sealed class GbaBus(GbaMemory memory, Ppu ppu)
                 memory.Flash.Write8(address, value); //mess with later or other save types
                 break;
         }
+    }
+
+    public void CopyDmaBlock(ref uint sourceAddress, ref uint destinationAddress, ref int remainingUnits, int unitSize, int sourceStep, int destinationStep)
+    {
+        if (sourceStep == 0 || sourceStep != destinationStep) return; //perhaps handle later
+
+        uint alignmentMask = ~(uint)(unitSize - 1);
+        while (remainingUnits > 0)
+        {
+            var x = TryResolveDmaSpan(sourceAddress & alignmentMask, sourceStep, unitSize, out var source);
+            var y = TryResolveDmaSpan(destinationAddress & alignmentMask, destinationStep, unitSize, out var destination);
+            if (!x || !y)
+            {
+                return;
+            }
+
+            int units = Math.Min(remainingUnits, Math.Min(source.NumUnits, destination.NumUnits));
+
+            var z = TryCopyDmaChunk(source, destination, units, unitSize, sourceStep);
+            if (!z)
+            {
+                return;
+            }
+
+            sourceAddress += (uint)(sourceStep * units);
+            sourceAddress = (uint)(sourceAddress + ((long)sourceStep * units));
+            destinationAddress += (uint)(destinationStep * units);
+            destinationAddress = (uint)(destinationAddress + ((long)destinationStep * units));
+            remainingUnits -= units;
+        }
+    }
+
+    private unsafe bool TryResolveDmaSpan(uint address, int step, int unitSize, out DmaChunkSpan span)
+    {
+        switch (address >> 24)
+        {
+            case 0x02: //Ewram
+                var offset = (int)(address & 0x3ffffu);
+                var units = step > 0 ? (0x40000 - offset) / unitSize : offset / unitSize + 1;
+                span = new DmaChunkSpan(memory.Ewram + offset, units);
+                return true;
+            case 0x03: //Iwram
+                int offs = (int)(address & 0x7fffu);
+                int unitsMoved = step > 0 ? (0x8000 - offs) / unitSize : offs / unitSize + 1;
+                span = new DmaChunkSpan(memory.Iwram + offs, unitsMoved);
+                return true;
+            case 0x06: //Vram
+                int windowoffs = (int)(address & 0x1ffff);
+                bool inMirror = windowoffs >= 0x18000;
+
+                int physicalOffset = inMirror ? windowoffs - 0x8000 : windowoffs;
+                int segmentStart = inMirror ? 0x18000 : 0;
+                int segmentEnd = inMirror ? 0x20000 : 0x18000;
+
+                int numUnits = step > 0
+                    ? (segmentEnd - windowoffs) / unitSize
+                    : (windowoffs - segmentStart) / unitSize + 1;
+                span = new DmaChunkSpan(memory.Vram + physicalOffset, numUnits);
+                return true;
+            default:
+                span = default;
+                return false;
+        }
+    }
+
+    private unsafe bool TryCopyDmaChunk(DmaChunkSpan source, DmaChunkSpan destination, int unitsInChunk,
+        int unitSize, int step)
+    {
+        int bytes = unitsInChunk * unitSize;
+
+        int loAddressOffset = step < 0 ? unitSize - bytes : 0;
+        var sourceBytes = new ReadOnlySpan<byte>(source.Pointer + loAddressOffset, bytes);
+        var destinationBytes = new Span<byte>(destination.Pointer + loAddressOffset, bytes);
+
+        //check and handle overlaps
+
+        sourceBytes.CopyTo(destinationBytes);
+        return true;
     }
 
     private static readonly MemoryRegion[] Regions = new MemoryRegion[256];

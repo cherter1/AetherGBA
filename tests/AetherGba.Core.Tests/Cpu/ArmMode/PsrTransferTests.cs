@@ -17,7 +17,7 @@ public sealed class PsrTransferTests
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = false;
+        cpu.Registers.ThumbState = false;
 
         //Act
         cpu.Step();
@@ -37,7 +37,9 @@ public sealed class PsrTransferTests
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.Mode = CpuMode.Supervisor;
+        var cpsr = cpu.Registers.Cpsr;
+        cpsr.Mode = CpuMode.Supervisor;
+        cpu.Registers.SetCpsr(cpsr);
         cpu.Registers.SetSpsr(CpuMode.Supervisor, ProgramStatusRegister.FromUInt32(0xF00000F3));
 
         //Act
@@ -84,7 +86,7 @@ public sealed class PsrTransferTests
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = false;
+        cpu.Registers.ThumbState = false;
 
         //Act
         cpu.Step();
@@ -108,7 +110,7 @@ public sealed class PsrTransferTests
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = false;
+        cpu.Registers.ThumbState = false;
 
         //Act
         cpu.Step();
@@ -132,7 +134,7 @@ public sealed class PsrTransferTests
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = false;
+        cpu.Registers.ThumbState = false;
 
         //Act
         cpu.Step();

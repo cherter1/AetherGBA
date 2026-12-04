@@ -19,7 +19,7 @@ public sealed class ExclusiveOrTests
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = false;
+        cpu.Registers.ThumbState = false;
 
         //Act
         cpu.Step();
@@ -44,7 +44,7 @@ public sealed class ExclusiveOrTests
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = false;
+        cpu.Registers.ThumbState = false;
 
         //Act
         cpu.Step();

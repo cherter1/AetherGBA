@@ -18,7 +18,6 @@ public sealed class DmaController
         Channels = Enumerable.Range(0, 4).Select((_, index) => new DmaChannel(memory, index)).ToArray();
     }
 
-    public int blockCopies;
     public void RunDmasI(DmaTimingType timingType, GbaBus bus)
     {
         for (var i = 0; i < Channels.Length; i++)
@@ -93,7 +92,6 @@ public sealed class DmaController
 
             bus.CopyDmaBlock(ref sourceAddress, ref destinationAddress, ref remainingUnits, unitSize, sourceStep,
                 destinationStep);
-            blockCopies = bus.blockCopies;
 
             channel.SourceInternal = sourceAddress;
             channel.DestinationInternal = destinationAddress;

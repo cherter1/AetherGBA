@@ -319,7 +319,6 @@ public sealed class GbaBus(GbaMemory memory, Ppu ppu)
         }
     }
 
-    public int blockCopies;
     public void CopyDmaBlock(ref uint sourceAddress, ref uint destinationAddress, ref int remainingUnits, int unitSize, int sourceStep, int destinationStep)
     {
         if (sourceStep == 0 || sourceStep != destinationStep) return; //perhaps handle later
@@ -331,20 +330,6 @@ public sealed class GbaBus(GbaMemory memory, Ppu ppu)
             var y = TryResolveDmaSpan(destinationAddress & alignmentMask, destinationStep, unitSize, out var destination);
             if (!x || !y)
             {
-                if (!x)
-                {
-                    Console.WriteLine($"read false, {Regions[(sourceAddress & alignmentMask) >> 24]}");
-                }
-                if (!y)
-                {
-                    var d = Regions[(destinationAddress & alignmentMask) >> 24];
-                    if (d != MemoryRegion.Io)
-                    {
-                        Console.WriteLine($"WRITE false, {Regions[(destinationAddress & alignmentMask) >> 24]}, og addy: {destinationAddress:x8}");
-                        
-                    }
-                }
-                //Console.WriteLine($"try copy chunk false read: {x}, write: {y}");
                 return;
             }
 
@@ -353,11 +338,9 @@ public sealed class GbaBus(GbaMemory memory, Ppu ppu)
             var z = TryCopyDmaChunk(source, destination, units, unitSize, sourceStep);
             if (!z)
             {
-                Console.WriteLine("try copy chunk false");
                 return;
             }
 
-            blockCopies++;
             sourceAddress += (uint)(sourceStep * units);
             sourceAddress = (uint)(sourceAddress + ((long)sourceStep * units));
             destinationAddress += (uint)(destinationStep * units);

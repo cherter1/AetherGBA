@@ -294,16 +294,16 @@ public sealed class IoRegisters
             #endregion
             #region Dma
             case 0x040000B0:
-                REG_DMA0SAD = (REG_DMA0SAD & 0xFFFF0000u) | value;
+                _dma.Channels[0].SourceAddress = (_dma.Channels[0].SourceAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000B2:
-                REG_DMA0SAD = (REG_DMA0SAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[0].SourceAddress = (_dma.Channels[0].SourceAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000B4:
-                REG_DMA0DAD = (REG_DMA0DAD & 0xFFFF0000u) | value;
+                _dma.Channels[0].DestinationAddress = (_dma.Channels[0].DestinationAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000B6:
-                REG_DMA0DAD = (REG_DMA0DAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[0].DestinationAddress = (_dma.Channels[0].DestinationAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000B8:
                 REG_DMA0CNT_L = value == 0 ? (ushort)0x4000 : value;
@@ -339,16 +339,16 @@ public sealed class IoRegisters
                 }
                 break;
             case 0x040000BC:
-                REG_DMA1SAD = (REG_DMA1SAD & 0xFFFF0000u) | value;
+                _dma.Channels[1].SourceAddress = (_dma.Channels[1].SourceAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000BE:
-                REG_DMA1SAD = (REG_DMA1SAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[1].SourceAddress = (_dma.Channels[1].SourceAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000C0:
-                REG_DMA1DAD = (REG_DMA1DAD & 0xFFFF0000u) | value;
+                _dma.Channels[1].DestinationAddress = (_dma.Channels[1].DestinationAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000C2:
-                REG_DMA1DAD = (REG_DMA1DAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[1].DestinationAddress = (_dma.Channels[1].DestinationAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000C4:
                 REG_DMA1CNT_L = value == 0 ? (ushort)0x4000 : value;
@@ -384,16 +384,16 @@ public sealed class IoRegisters
                 }
                 break;
             case 0x040000C8:
-                REG_DMA2SAD = (REG_DMA2SAD & 0xFFFF0000u) | value;
+                _dma.Channels[2].SourceAddress = (_dma.Channels[2].SourceAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000CA:
-                REG_DMA2SAD = (REG_DMA2SAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[2].SourceAddress = (_dma.Channels[2].SourceAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000CC:
-                REG_DMA2DAD = (REG_DMA2DAD & 0xFFFF0000u) | value;
+                _dma.Channels[2].DestinationAddress = (_dma.Channels[2].DestinationAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000CE:
-                REG_DMA2DAD = (REG_DMA2DAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[2].DestinationAddress = (_dma.Channels[2].DestinationAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000D0:
                 REG_DMA2CNT_L = value == 0 ? (ushort)0x4000 : value;
@@ -429,16 +429,16 @@ public sealed class IoRegisters
                 }
                 break;
             case 0x040000D4:
-                REG_DMA3SAD = (REG_DMA3SAD & 0xFFFF0000u) | value;
+                _dma.Channels[3].SourceAddress = (_dma.Channels[3].SourceAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000D6:
-                REG_DMA3SAD = (REG_DMA3SAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[3].SourceAddress = (_dma.Channels[3].SourceAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000D8:
-                REG_DMA3DAD = (REG_DMA3DAD & 0xFFFF0000u) | value;
+                _dma.Channels[3].DestinationAddress = (_dma.Channels[3].DestinationAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000DA:
-                REG_DMA3DAD = (REG_DMA3DAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[3].DestinationAddress = (_dma.Channels[3].DestinationAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000DC:
                 REG_DMA3CNT_L = value;
@@ -650,28 +650,28 @@ public sealed class IoRegisters
             0x040000a6 => (ushort)(REG_FIFO_B >> 16),
             #endregion
             #region Dma
-            0x040000B0 => (ushort)REG_DMA0SAD,
-            0x040000B2 => (ushort)(REG_DMA0SAD >> 16),
-            0x040000B4 => (ushort)REG_DMA0DAD,
-            0x040000B6 => (ushort)(REG_DMA0DAD >> 16),
+            0x040000B0 => (ushort)_dma.Channels[0].SourceAddress,
+            0x040000B2 => (ushort)(_dma.Channels[0].SourceAddress >> 16),
+            0x040000B4 => (ushort)_dma.Channels[0].DestinationAddress,
+            0x040000B6 => (ushort)(_dma.Channels[0].DestinationAddress >> 16),
             0x040000B8 => REG_DMA0CNT_L,
             0x040000BA => REG_DMA0CNT_H,
-            0x040000BC => (ushort)REG_DMA1SAD,
-            0x040000Be => (ushort)(REG_DMA1SAD >> 16),
-            0x040000C0 => (ushort)REG_DMA1DAD,
-            0x040000C2 => (ushort)(REG_DMA1DAD >> 16),
+            0x040000BC => (ushort)_dma.Channels[1].SourceAddress,
+            0x040000Be => (ushort)(_dma.Channels[1].SourceAddress >> 16),
+            0x040000C0 => (ushort)_dma.Channels[1].DestinationAddress,
+            0x040000C2 => (ushort)(_dma.Channels[1].DestinationAddress >> 16),
             0x040000C4 => REG_DMA1CNT_L,
             0x040000C6 => REG_DMA1CNT_H,
-            0x040000C8 => (ushort)REG_DMA2SAD,
-            0x040000Ca => (ushort)(REG_DMA2SAD >> 16),
-            0x040000CC => (ushort)REG_DMA2DAD,
-            0x040000Ce => (ushort)(REG_DMA2DAD >> 16),
+            0x040000C8 => (ushort)_dma.Channels[2].SourceAddress,
+            0x040000Ca => (ushort)(_dma.Channels[2].SourceAddress >> 16),
+            0x040000CC => (ushort)_dma.Channels[2].DestinationAddress,
+            0x040000Ce => (ushort)(_dma.Channels[2].DestinationAddress >> 16),
             0x040000D0 => REG_DMA2CNT_L,
             0x040000D2 => REG_DMA2CNT_H,
-            0x040000D4 => (ushort)REG_DMA3SAD,
-            0x040000D6 => (ushort)(REG_DMA3SAD >> 16),
-            0x040000D8 => (ushort)REG_DMA3DAD,
-            0x040000Da => (ushort)(REG_DMA3DAD >> 16),
+            0x040000D4 => (ushort)_dma.Channels[3].SourceAddress,
+            0x040000D6 => (ushort)(_dma.Channels[3].SourceAddress >> 16),
+            0x040000D8 => (ushort)_dma.Channels[3].DestinationAddress,
+            0x040000Da => (ushort)(_dma.Channels[3].DestinationAddress >> 16),
             0x040000DC => REG_DMA3CNT_L,
             0x040000DE => REG_DMA3CNT_H,
             #endregion

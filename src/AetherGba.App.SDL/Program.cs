@@ -133,7 +133,6 @@ while (running)
 
         var average = totals / (float)(fpsCounts.Count - 2);
         Console.WriteLine($"Average FPS: {average}");
-        Console.WriteLine($"block copies: {machine.blockC}");
         break;
     }
 }

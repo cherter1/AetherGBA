@@ -139,7 +139,6 @@ public sealed class GbaMachine
 
     private void Reset() => Cpu.Reset();
 
-    public int blockC => Dma.blockCopies;
     public void RunFrame()
     {
         Ppu.FrameReady = false;

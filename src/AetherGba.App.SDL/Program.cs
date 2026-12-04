@@ -98,13 +98,13 @@ while (running)
 
         machine.RunFrame();
 
-        
+        /*
         SDL.SDL_UpdateTexture(texture, null, machine.FrameBuffer.Pix, 240 * 2);
 
         SDL.SDL_RenderClear(renderer);
         SDL.SDL_RenderTexture(renderer, texture, null, null);
         SDL.SDL_RenderPresent(renderer);
-        
+        */
     }
 
     fpsCount++;
@@ -133,6 +133,7 @@ while (running)
 
         var average = totals / (float)(fpsCounts.Count - 2);
         Console.WriteLine($"Average FPS: {average}");
+        Console.WriteLine($"block copies: {machine.blockC}");
         break;
     }
 }

@@ -18,7 +18,8 @@ public sealed class DmaController
         Channels = Enumerable.Range(0, 4).Select((_, index) => new DmaChannel(memory, index)).ToArray();
     }
 
-    public void RunDmasImproved(DmaTimingType timingType, GbaBus bus)
+    public int blockCopies;
+    public void RunDmasI(DmaTimingType timingType, GbaBus bus)
     {
         for (var i = 0; i < Channels.Length; i++)
         {
@@ -92,6 +93,7 @@ public sealed class DmaController
 
             bus.CopyDmaBlock(ref sourceAddress, ref destinationAddress, ref remainingUnits, unitSize, sourceStep,
                 destinationStep);
+            blockCopies = bus.blockCopies;
 
             channel.SourceInternal = sourceAddress;
             channel.DestinationInternal = destinationAddress;
@@ -245,11 +247,36 @@ public sealed class DmaController
             }
             var destIncType = (channel.Control >> 5) & 0b11;
             var sourceIncType = (channel.Control >> 7) & 0b11;
-            var repeat = ((channel.Control >> 9) & 1) == 1;
             var is32BitCopy = ((channel.Control >> 10) & 1) == 1;
 
             var originalLength = channel.LengthInternal;
-            var unitSize = is32BitCopy ? 4u : 2u;
+            var unitSize = is32BitCopy ? 4 : 2;
+            int sourceStep = sourceIncType switch
+            {
+                0 => unitSize,
+                1 => -unitSize,
+                _ => 0
+            };
+            int destinationStep = destIncType switch
+            {
+                0 or 3 => unitSize,
+                1 => -unitSize,
+                _ => 0
+            };
+
+            /*
+            uint sourceAddress = channel.SourceInternal;
+            uint destinationAddress = channel.DestinationInternal;
+            int remainingUnits = (int)channel.LengthInternal;
+
+            bus.CopyDmaBlock(ref sourceAddress, ref destinationAddress, ref remainingUnits, unitSize, sourceStep,
+                destinationStep);
+            blockCopies = bus.blockCopies;
+
+            channel.SourceInternal = sourceAddress;
+            channel.DestinationInternal = destinationAddress;
+            channel.LengthInternal = (uint)remainingUnits;
+            */
 
             for (; channel.LengthInternal > 0; channel.LengthInternal--)
             {
@@ -264,33 +291,14 @@ public sealed class DmaController
                     bus.Write16(channel.DestinationInternal, value);
                 }
 
-                switch (sourceIncType)
-                {
-                    case 0:
-                        channel.SourceInternal += unitSize;
-                        break;
-                    case 1:
-                        channel.SourceInternal -= unitSize;
-                        break;
-                }
-                switch (destIncType)
-                {
-                    case 0:
-                        channel.DestinationInternal += unitSize;
-                        break;
-                    case 1:
-                        channel.DestinationInternal -= unitSize;
-                        break;
-                    case 3:
-                        channel.DestinationInternal += unitSize;
-                        break;
-                }
+                channel.SourceInternal += (uint)sourceStep; //allowed to overflow
+                channel.DestinationInternal += (uint)destinationStep; //allowed to overflow
             }
 
             if (destIncType == 3)
             {
                 channel.LengthInternal = originalLength;
-                if (repeat)
+                if (((channel.Control >> 9) & 1) == 1) //repeat
                 {
                     channel.DestinationInternal = channel.DestinationAddress;
                 }

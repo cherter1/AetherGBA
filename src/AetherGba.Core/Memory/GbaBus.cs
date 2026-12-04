@@ -319,6 +319,7 @@ public sealed class GbaBus(GbaMemory memory, Ppu ppu)
         }
     }
 
+    public int blockCopies;
     public void CopyDmaBlock(ref uint sourceAddress, ref uint destinationAddress, ref int remainingUnits, int unitSize, int sourceStep, int destinationStep)
     {
         if (sourceStep == 0 || sourceStep != destinationStep) return; //perhaps handle later
@@ -326,10 +327,24 @@ public sealed class GbaBus(GbaMemory memory, Ppu ppu)
         uint alignmentMask = ~(uint)(unitSize - 1);
         while (remainingUnits > 0)
         {
-            var x = TryResolveDmaSpan(sourceAddress & alignmentMask, sourceStep, unitSize, out var source);
+            var x = TryResolveDmaRead(sourceAddress & alignmentMask, sourceStep, unitSize, out var source);
             var y = TryResolveDmaSpan(destinationAddress & alignmentMask, destinationStep, unitSize, out var destination);
             if (!x || !y)
             {
+                if (!x)
+                {
+                    Console.WriteLine($"read false, {Regions[(sourceAddress & alignmentMask) >> 24]}");
+                }
+                if (!y)
+                {
+                    var d = Regions[(destinationAddress & alignmentMask) >> 24];
+                    if (d != MemoryRegion.Io)
+                    {
+                        Console.WriteLine($"WRITE false, {Regions[(destinationAddress & alignmentMask) >> 24]}, og addy: {destinationAddress:x8}");
+                        
+                    }
+                }
+                //Console.WriteLine($"try copy chunk false read: {x}, write: {y}");
                 return;
             }
 
@@ -338,15 +353,39 @@ public sealed class GbaBus(GbaMemory memory, Ppu ppu)
             var z = TryCopyDmaChunk(source, destination, units, unitSize, sourceStep);
             if (!z)
             {
+                Console.WriteLine("try copy chunk false");
                 return;
             }
 
+            blockCopies++;
             sourceAddress += (uint)(sourceStep * units);
             sourceAddress = (uint)(sourceAddress + ((long)sourceStep * units));
             destinationAddress += (uint)(destinationStep * units);
             destinationAddress = (uint)(destinationAddress + ((long)destinationStep * units));
             remainingUnits -= units;
         }
+    }
+
+    private unsafe bool TryResolveDmaRead(uint address, int step, int unitSize, out DmaChunkSpan span)
+    {
+        if ((address >> 24) is < 0x08 or > 0x0d)
+        {
+            return TryResolveDmaSpan(address, step, unitSize, out span);
+        }
+
+        int offset = (int)(address & 0x01ffffff);
+        int end = Math.Min(memory.RomLen, 0x02000000);
+
+        if (offset + unitSize > end)
+        {
+            span = default;
+            return false;
+        }
+
+        int units = step > 0 ? (end - offset) / unitSize : offset / unitSize + 1;
+
+        span = new DmaChunkSpan(memory.Rom + offset, units);
+        return true;
     }
 
     private unsafe bool TryResolveDmaSpan(uint address, int step, int unitSize, out DmaChunkSpan span)
@@ -362,6 +401,11 @@ public sealed class GbaBus(GbaMemory memory, Ppu ppu)
                 int offs = (int)(address & 0x7fffu);
                 int unitsMoved = step > 0 ? (0x8000 - offs) / unitSize : offs / unitSize + 1;
                 span = new DmaChunkSpan(memory.Iwram + offs, unitsMoved);
+                return true;
+            case 0x05: //PaletteRam
+                int offss = (int)(address & 0x3ffu);
+                int unitsMovedN = step > 0 ? (0x400 - offss) / unitSize : offss / unitSize + 1;
+                span = new DmaChunkSpan(memory.PaletteRam + offss, unitsMovedN);
                 return true;
             case 0x06: //Vram
                 int windowoffs = (int)(address & 0x1ffff);
@@ -382,7 +426,7 @@ public sealed class GbaBus(GbaMemory memory, Ppu ppu)
         }
     }
 
-    private unsafe bool TryCopyDmaChunk(DmaChunkSpan source, DmaChunkSpan destination, int unitsInChunk,
+    private static unsafe bool TryCopyDmaChunk(DmaChunkSpan source, DmaChunkSpan destination, int unitsInChunk,
         int unitSize, int step)
     {
         int bytes = unitsInChunk * unitSize;
@@ -392,6 +436,11 @@ public sealed class GbaBus(GbaMemory memory, Ppu ppu)
         var destinationBytes = new Span<byte>(destination.Pointer + loAddressOffset, bytes);
 
         //check and handle overlaps
+        if (sourceBytes.Overlaps(destinationBytes, out int destOffset))
+        {
+            bool overWriesUnreadSource = step > 0 ? destOffset > 0 : destOffset < 0;
+            if (overWriesUnreadSource) return false;
+        }
 
         sourceBytes.CopyTo(destinationBytes);
         return true;

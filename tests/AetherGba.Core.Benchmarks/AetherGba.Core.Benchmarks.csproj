@@ -20,6 +20,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\src\AetherGba.Core\AetherGba.Core.csproj" />
+      <ProjectReference Include="..\..\src\AetherGba.App.SDL\AetherGba.App.SDL.csproj" />
     </ItemGroup>
 
 </Project>

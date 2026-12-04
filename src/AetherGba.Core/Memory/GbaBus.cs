@@ -107,9 +107,6 @@ public sealed class GbaBus(GbaMemory memory, Ppu ppu)
         switch (reg)
         {
             case MemoryRegion.Bios:
-                //var off = (int)(address & 0x3fffu);
-                //var buff = memory.Bios.AsSpan(off, 2);
-                //val = (ushort)((buff[1] << 8) | buff[0]);
                 val = *(ushort*)(memory.Bios + (address & 0x3fff));
                 break;
             case MemoryRegion.Ewram:

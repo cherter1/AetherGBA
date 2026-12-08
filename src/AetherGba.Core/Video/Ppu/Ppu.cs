@@ -271,7 +271,7 @@ public sealed partial class Ppu
         var displayControl = _memory.Io.REG_DISPCNT;
 
         var objWinEnabled = (displayControl & 0x8000) != 0; //bit 15 for objWindow enabled
-        if (objWinEnabled) _objectWindowMask.AsSpan().Clear(); //clear previous scanLines objWin mask
+        if (objWinEnabled) _objectWindowMask.AsSpan().Clear(); //clear previous scanLines objWin mask todo: maybe make full framebuffer for mask and clear per frame?
 
         ReadOnlySpan<ushort> bgControls =
         [
@@ -454,7 +454,8 @@ public sealed partial class Ppu
                 }
             }
 
-            scanline[x] = (ushort)(hiBgrColor | 0x8000);
+            scanline[x] = hiBgrColor;
+            //scanline[x] = (ushort)(hiBgrColor | 0x8000);
             //FrameBuffer.SetPixel(x, y, hiBgrColor);
         }
     }

@@ -12,7 +12,7 @@ SDL.SDL_Init(SDL_INIT_VIDEO);
 
 var window = SDL.SDL_CreateWindow("Pixel Presentation Test", 240 * 2, 160 * 2, SDL_WINDOW_RESIZABLE | SDL_WINDOW_KEYBOARD_GRABBED);
 var renderer = SDL.SDL_CreateRenderer(window, null);
-var texture = SDL.SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ABGR1555, SDL_TEXTUREACCESS_STREAMING, 240, 160); //streaming access
+var texture = SDL.SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XBGR1555, SDL_TEXTUREACCESS_STREAMING, 240, 160); //streaming access
 
 SDL.SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_PIXELART); //pixel art mode
 

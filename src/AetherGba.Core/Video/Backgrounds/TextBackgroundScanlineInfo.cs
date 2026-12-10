@@ -8,6 +8,7 @@ public readonly struct TextBackgroundScanlineInfo
     public readonly int CurrentYTile;
     public readonly int PixelYInTile;
     public readonly bool IsSinglePalette;
+    public readonly byte Priority;
 
     public TextBackgroundScanlineInfo(int y, ushort vofs, ushort bgControl)
     {
@@ -32,5 +33,6 @@ public readonly struct TextBackgroundScanlineInfo
         CurrentYTile = tileY;
         PixelYInTile = pixelYInTile;
         IsSinglePalette = (bgControl & 0x80) != 0;
+        Priority = (byte)(bgControl & 0b11);
     }
 }

@@ -269,9 +269,7 @@ public sealed partial class Ppu
     private unsafe void RenderMode0(int y)
     {
         var displayControl = _memory.Io.REG_DISPCNT;
-
         var objWinEnabled = (displayControl & 0x8000) != 0; //bit 15 for objWindow enabled
-        if (objWinEnabled) _objectWindowMask.AsSpan().Clear(); //clear previous scanLines objWin mask todo: maybe make full framebuffer for mask and clear per frame?
 
         ReadOnlySpan<ushort> bgControls =
         [
@@ -299,6 +297,7 @@ public sealed partial class Ppu
         Span<ScanlineSpriteInfo> spriteBuffer = stackalloc ScanlineSpriteInfo[128];
         if ((displayControl & 0x1000) == 0x1000) //bit 12 set means sprites enabled
         {
+            if (objWinEnabled) _objectWindowMask.AsSpan().Clear();
             spriteCount = GetScanlineVisibleSprites(y, spriteBuffer);
         }
 
@@ -351,25 +350,7 @@ public sealed partial class Ppu
         for (var x = 0; x < ScreenWidth; x++)
         {
             var winMask = winMasks[x];
-            /*
-            var winMask = 0b111111;
-            if ((displayControl & 0xe000) != 0) //bits 15-13 are window enable bits
-            {
-                winMask = _memory.Io.REG_WINOUT & 0x3f;
-                if (inWin0YRange && (uint)(x - win0StartX) < win0XThreshold) //implied from in y range that its enabled see above
-                {
-                    winMask = _memory.Io.REG_WININ & 0x3f;
-                }
-                else if (inWin1YRange && (uint)(x - win1StartX) < win1XThreshold) //implied from in y range that its enabled see above
-                {
-                    winMask = (_memory.Io.REG_WININ >> 8) & 0x3f;
-                }
-                else if (objWinEnabled && _objectWindowMask[x] != 0)
-                {
-                    winMask = (_memory.Io.REG_WINOUT >> 8) & 0x3f;
-                }
-            }
-            */
+            bool useLowColor = (winMask & 0x20) != 0;
 
             ushort hiBgrColor, loBgrColor = hiBgrColor = 0x8000;
             BlendTargetOneType hiColorSource = BlendTargetOneType.Backdrop;
@@ -390,51 +371,70 @@ public sealed partial class Ppu
                 var offset = paletteIndex << 1; // mul 2 because each palette entry is 2 bytes
                 var bgrColor = *(ushort*)(_memory.PaletteRam + offset);
 
-                if (hiBgrColor == 0x8000)
+                if (useLowColor)
                 {
-                    hiBgrColor = bgrColor;
-                    hiColorSource = (BlendTargetOneType)(1 << bgIdx);
-                    hiPriorityLine = bgScanlineInfo[bgIdx].Priority;
-                    continue;
+                    if (hiBgrColor == 0x8000)
+                    {
+                        hiBgrColor = bgrColor;
+                        hiColorSource = (BlendTargetOneType)(1 << bgIdx);
+                        hiPriorityLine = bgScanlineInfo[bgIdx].Priority;
+                        continue;
+                    }
+
+                    loBgrColor = bgrColor;
+                    loColorSource = (BlendTargetTwoType)(1 << (bgIdx + 8));
+                    loPriorityLine = bgScanlineInfo[bgIdx].Priority;
+                    break;
                 }
 
-                loBgrColor = bgrColor;
-                loColorSource = (BlendTargetTwoType)(1 << (bgIdx + 8));
-                loPriorityLine = bgScanlineInfo[bgIdx].Priority;
+                hiBgrColor = bgrColor;
+                hiColorSource = (BlendTargetOneType)(1 << bgIdx);
+                hiPriorityLine = bgScanlineInfo[bgIdx].Priority;
                 break;
             }
 
+            int priorityLine = useLowColor ? loPriorityLine : hiPriorityLine;
             int spriteMode = 0;
             ref readonly var obj = ref objPixels[x];
-            if ((winMask & 0x10) != 0 && obj.PaletteIndex != 0 && obj.Priority <= loPriorityLine)
+            if ((winMask & 0x10) != 0 && obj.PaletteIndex != 0 && obj.Priority <= priorityLine)
             {
                 int offset = 0x200 + (obj.PaletteIndex << 1);
                 ushort objColor = *(ushort*)(_memory.PaletteRam + offset);
 
-                if (obj.Priority <= hiPriorityLine) //if sprite has higher priority than current top pixel
+                if (useLowColor)
                 {
-                    //make sprite pixel top and next top gets set to previous top
-                    (loBgrColor, loColorSource) = (hiBgrColor, hiColorSource.ToBlendTargetTwoType());
-                    (hiBgrColor, hiColorSource) = (objColor, BlendTargetOneType.Obj);
-                    spriteMode = obj.Mode;
+                    if (obj.Priority <= hiPriorityLine) //if sprite has higher priority than current top pixel
+                    {
+                        //make sprite pixel top and next top gets set to previous top
+                        (loBgrColor, loColorSource) = (hiBgrColor, hiColorSource.ToBlendTargetTwoType());
+                        (hiBgrColor, hiColorSource) = (objColor, BlendTargetOneType.Obj);
+                        spriteMode = obj.Mode;
+                    }
+                    else
+                    {
+                        (loBgrColor, loColorSource) = (objColor, BlendTargetTwoType.Obj);
+                    }
                 }
                 else
                 {
-                    (loBgrColor, loColorSource) = (objColor, BlendTargetTwoType.Obj);
+                    hiBgrColor = objColor;
+                    hiColorSource = BlendTargetOneType.Obj;
+                    spriteMode = obj.Mode;
                 }
             }
 
-            if (loBgrColor == 0x8000)
-            {
-                loBgrColor = *(ushort*)_memory.PaletteRam;
-                if (hiBgrColor == 0x8000)
-                {
-                    hiBgrColor = loBgrColor;
-                }
-            }
-
+            // below is useLowColor
             if ((winMask & 0x20) != 0) //if window mask bit 5 not set then window's special effects disabled
             {
+                if (loBgrColor == 0x8000)
+                {
+                    loBgrColor = *(ushort*)_memory.PaletteRam;
+                    if (hiBgrColor == 0x8000)
+                    {
+                        hiBgrColor = loBgrColor;
+                    }
+                }
+
                 if (hiColorSource == BlendTargetOneType.Obj && spriteMode == 1)
                 {
                     //will always use alpha blending with this as source regardless of BLDCNT

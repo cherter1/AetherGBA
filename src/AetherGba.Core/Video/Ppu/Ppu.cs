@@ -449,8 +449,6 @@ public sealed partial class Ppu
             }
 
             scanline[x] = hiBgrColor;
-            //scanline[x] = (ushort)(hiBgrColor | 0x8000);
-            //FrameBuffer.SetPixel(x, y, hiBgrColor);
         }
     }
 

@@ -41,8 +41,7 @@ public sealed partial class Ppu
             CycleDue = _eventHandler.CurrentCycle + (CyclesPerScanline - HBlankStartCycle),
             EventAction = EndScanline
         });
-        //_memory.Io.REG_DISPSTAT = (ushort)BitUtils.SetBit(_memory.Io.REG_DISPSTAT, 1, true); //set hblank
-        _memory.Io.REG_DISPSTAT |= 0b10;
+        _memory.Io.REG_DISPSTAT |= 0b10; //set hblank
 
         if (_memory.Io.REG_VCOUNT < ScreenHeight)
         {
@@ -50,7 +49,6 @@ public sealed partial class Ppu
         }
 
         if ((_memory.Io.REG_DISPSTAT & 0x10) == 0x10) // hlbank irq enabled bit 4
-            //if (BitUtils.IsBitSet(_memory.Io.REG_DISPSTAT, 4)) // hlbank irq enabled
         {
             _interrupts.Request(InterruptType.HBlank);
         }
@@ -64,14 +62,12 @@ public sealed partial class Ppu
     public bool FrameReady { get; set; }
     private void EndScanline(GbaBus bus)
     {
-        
         _eventHandler.AddScheduledEvent(new GbaEvent
         {
             Type = GbaEventType.EnterHBlank,
             CycleDue = _eventHandler.CurrentCycle + HBlankStartCycle,
             EventAction = EnterHBlank
         });
-        
         _memory.Io.REG_DISPSTAT = (ushort)BitUtils.SetBit(_memory.Io.REG_DISPSTAT, 1, false); // leave hblank unset bit
 
         //_scanlineCycle = 0;
@@ -136,7 +132,6 @@ public sealed partial class Ppu
         //return;
         var modeBits = _memory.Io.REG_DISPCNT & 0x7; //bits 0-2
         if ((_memory.Io.REG_DISPSTAT & 0x80) == 0x80) //if bit 7 is set force blank
-            //if (BitUtils.IsBitSet(_memory.Io.REG_DISPCNT, 7)) //if bit 7 is set force blank
         {
             unsafe
             {
@@ -423,8 +418,7 @@ public sealed partial class Ppu
                 }
             }
 
-            // below is useLowColor
-            if ((winMask & 0x20) != 0) //if window mask bit 5 not set then window's special effects disabled
+            if (useLowColor) //if window mask bit 5 not set then window's special effects disabled
             {
                 if (loBgrColor == 0x8000)
                 {

@@ -21,7 +21,7 @@ public sealed class Format15MultipleLoadStore
         cpu.Registers[0] = 0xaaaabbbb;
         cpu.Registers[3] = 0xccccdddd;
         cpu.Registers[7] = 0xeeeeffff;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
         cpu.SetNegative(true);
         cpu.SetOverflow(true);
@@ -55,7 +55,7 @@ public sealed class Format15MultipleLoadStore
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[0] = 0x02000010;
         cpu.Registers[1] = 0xccccdddd;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();
@@ -79,7 +79,7 @@ public sealed class Format15MultipleLoadStore
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[0] = 0xaaaabbbb;
         cpu.Registers[1] = 0x02000010;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();
@@ -106,7 +106,7 @@ public sealed class Format15MultipleLoadStore
         bus.Write32(0x02000014, 0xccccdddd);
         bus.Write32(0x02000018, 0xeeeeffff);
 
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
         cpu.SetNegative(true);
         cpu.SetZero(true);
@@ -141,7 +141,7 @@ public sealed class Format15MultipleLoadStore
         cpu.Registers[0] = 0x02000010;
         bus.Write32(0x02000010, 0xaaaabbbb);
         bus.Write32(0x02000014, 0xccccdddd);
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();
@@ -165,7 +165,7 @@ public sealed class Format15MultipleLoadStore
         cpu.Registers[1] = 0x02000010;
         bus.Write32(0x02000010, 0xaaaabbbb);
         bus.Write32(0x02000014, 0xccccdddd);
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();

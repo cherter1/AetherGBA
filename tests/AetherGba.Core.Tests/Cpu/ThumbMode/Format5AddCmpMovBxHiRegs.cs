@@ -18,7 +18,7 @@ public sealed class Format5AddCmpMovBxHiRegs
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000100;
         cpu.Registers[14] = 0x02000201;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetOverflow(true);
         cpu.SetNegative(true);
         cpu.SetCarry(true);
@@ -29,7 +29,7 @@ public sealed class Format5AddCmpMovBxHiRegs
 
         //Assert
         Assert.Equal(0x02000200u, cpu.Registers.ProgramCounter);
-        Assert.True(cpu.Registers.Cpsr.ThumbState);
+        Assert.True(cpu.Registers.ThumbState);
 
         Assert.True(cpu.Registers.Cpsr.Carry);
         Assert.True(cpu.Registers.Cpsr.Zero);
@@ -49,7 +49,7 @@ public sealed class Format5AddCmpMovBxHiRegs
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000100;
         cpu.Registers[14] = 0x02000200;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetOverflow(true);
         cpu.SetNegative(true);
         cpu.SetCarry(true);
@@ -60,7 +60,7 @@ public sealed class Format5AddCmpMovBxHiRegs
 
         //Assert
         Assert.Equal(0x02000200u, cpu.Registers.ProgramCounter);
-        Assert.False(cpu.Registers.Cpsr.ThumbState);
+        Assert.False(cpu.Registers.ThumbState);
 
         Assert.True(cpu.Registers.Cpsr.Carry);
         Assert.True(cpu.Registers.Cpsr.Zero);
@@ -80,7 +80,7 @@ public sealed class Format5AddCmpMovBxHiRegs
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000100;
         cpu.Registers[0] = 0x02000201;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetOverflow(true);
         cpu.SetNegative(true);
         cpu.SetCarry(true);
@@ -91,7 +91,7 @@ public sealed class Format5AddCmpMovBxHiRegs
 
         //Assert
         Assert.Equal(0x02000200u, cpu.Registers.ProgramCounter);
-        Assert.True(cpu.Registers.Cpsr.ThumbState);
+        Assert.True(cpu.Registers.ThumbState);
 
         Assert.True(cpu.Registers.Cpsr.Carry);
         Assert.True(cpu.Registers.Cpsr.Zero);
@@ -111,7 +111,7 @@ public sealed class Format5AddCmpMovBxHiRegs
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000100;
         cpu.Registers[0] = 0x02000200;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetOverflow(true);
         cpu.SetNegative(true);
         cpu.SetCarry(true);
@@ -122,7 +122,7 @@ public sealed class Format5AddCmpMovBxHiRegs
 
         //Assert
         Assert.Equal(0x02000200u, cpu.Registers.ProgramCounter);
-        Assert.False(cpu.Registers.Cpsr.ThumbState);
+        Assert.False(cpu.Registers.ThumbState);
 
         Assert.True(cpu.Registers.Cpsr.Carry);
         Assert.True(cpu.Registers.Cpsr.Zero);
@@ -141,7 +141,7 @@ public sealed class Format5AddCmpMovBxHiRegs
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000102;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetOverflow(true);
         cpu.SetNegative(true);
         cpu.SetCarry(true);
@@ -152,7 +152,7 @@ public sealed class Format5AddCmpMovBxHiRegs
 
         //Assert
         Assert.Equal(0x02000104u, cpu.Registers.ProgramCounter);
-        Assert.False(cpu.Registers.Cpsr.ThumbState);
+        Assert.False(cpu.Registers.ThumbState);
 
         Assert.True(cpu.Registers.Cpsr.Carry);
         Assert.True(cpu.Registers.Cpsr.Zero);
@@ -171,7 +171,7 @@ public sealed class Format5AddCmpMovBxHiRegs
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000100;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetOverflow(true);
         cpu.SetNegative(true);
         cpu.SetCarry(true);
@@ -182,7 +182,7 @@ public sealed class Format5AddCmpMovBxHiRegs
 
         //Assert
         Assert.Equal(0x02000104u, cpu.Registers.ProgramCounter);
-        Assert.False(cpu.Registers.Cpsr.ThumbState);
+        Assert.False(cpu.Registers.ThumbState);
 
         Assert.True(cpu.Registers.Cpsr.Carry);
         Assert.True(cpu.Registers.Cpsr.Zero);
@@ -232,7 +232,7 @@ public sealed class Format5AddCmpMovBxHiRegs
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000100;
         cpu.Registers[0] = 0x0;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetOverflow(true);
         cpu.SetNegative(true);
         cpu.SetCarry(true);
@@ -262,7 +262,7 @@ public sealed class Format5AddCmpMovBxHiRegs
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000100;
         cpu.Registers[8] = 0x02000104;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetOverflow(true);
         cpu.SetNegative(true);
 
@@ -290,7 +290,7 @@ public sealed class Format5AddCmpMovBxHiRegs
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000100;
         cpu.Registers[0] = 0x02000100;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
         cpu.SetOverflow(true);
         cpu.SetZero(true);
@@ -319,7 +319,7 @@ public sealed class Format5AddCmpMovBxHiRegs
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000100;
         cpu.Registers[8] = 0x20;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
         cpu.SetOverflow(true);
         cpu.SetNegative(true);

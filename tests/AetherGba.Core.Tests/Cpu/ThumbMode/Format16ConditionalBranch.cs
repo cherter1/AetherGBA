@@ -32,7 +32,7 @@ public sealed class Format16ConditionalBranch
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetZero(zero);
         cpu.SetNegative(negative);
         cpu.SetOverflow(overflow);
@@ -77,7 +77,7 @@ public sealed class Format16ConditionalBranch
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetZero(zero);
         cpu.SetNegative(negative);
         cpu.SetOverflow(overflow);
@@ -106,7 +106,7 @@ public sealed class Format16ConditionalBranch
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();
@@ -126,7 +126,7 @@ public sealed class Format16ConditionalBranch
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000100;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();

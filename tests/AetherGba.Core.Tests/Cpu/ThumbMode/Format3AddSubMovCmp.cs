@@ -18,7 +18,7 @@ public sealed class Format3AddSubMovCmp
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[0] = 0x1;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
         cpu.SetOverflow(true);
 
@@ -45,7 +45,7 @@ public sealed class Format3AddSubMovCmp
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetNegative(true);
         cpu.SetZero(true);
 
@@ -72,7 +72,7 @@ public sealed class Format3AddSubMovCmp
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetNegative(true);
         cpu.SetZero(true);
 
@@ -98,7 +98,7 @@ public sealed class Format3AddSubMovCmp
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();
@@ -125,7 +125,7 @@ public sealed class Format3AddSubMovCmp
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
 
         //Act
@@ -152,7 +152,7 @@ public sealed class Format3AddSubMovCmp
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[0] = 0xFF;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();
@@ -177,7 +177,7 @@ public sealed class Format3AddSubMovCmp
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
 
         //Act
@@ -204,7 +204,7 @@ public sealed class Format3AddSubMovCmp
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[0] = 0xe;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
         cpu.SetOverflow(true);
         cpu.SetNegative(true);
@@ -234,7 +234,7 @@ public sealed class Format3AddSubMovCmp
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[0] = 0xffffffff;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetOverflow(true);
         cpu.SetNegative(true);
 
@@ -262,7 +262,7 @@ public sealed class Format3AddSubMovCmp
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[0] = 0x7fffffff;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
         cpu.SetZero(true);
 
@@ -290,7 +290,7 @@ public sealed class Format3AddSubMovCmp
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[0] = 0x80000000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
         cpu.SetZero(true);
 
@@ -317,7 +317,7 @@ public sealed class Format3AddSubMovCmp
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();
@@ -343,7 +343,7 @@ public sealed class Format3AddSubMovCmp
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[0] = 0x10;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetNegative(true);
         cpu.SetZero(true);
         cpu.SetOverflow(true);
@@ -371,7 +371,7 @@ public sealed class Format3AddSubMovCmp
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
 
         //Act
@@ -398,7 +398,7 @@ public sealed class Format3AddSubMovCmp
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[0] = 0xfe;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
 
         //Act
@@ -425,7 +425,7 @@ public sealed class Format3AddSubMovCmp
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[0] = 0x80000000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();

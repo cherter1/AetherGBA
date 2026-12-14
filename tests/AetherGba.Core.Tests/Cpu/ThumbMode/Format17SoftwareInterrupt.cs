@@ -17,7 +17,7 @@ public sealed class Format17SoftwareInterrupt
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000100;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetZero(true);
         cpu.SetOverflow(true);
         cpu.SetNegative(true);
@@ -29,7 +29,7 @@ public sealed class Format17SoftwareInterrupt
         //Assert
         Assert.Equal(0x00000008u, cpu.Registers.ProgramCounter);
         Assert.Equal(0x02000102u, cpu.Registers.LinkRegister);
-        Assert.False(cpu.Registers.Cpsr.ThumbState);
+        Assert.False(cpu.Registers.ThumbState);
 
         var oldCpsr = cpu.Registers.GetSpsr();
         Assert.True(oldCpsr.ThumbState);

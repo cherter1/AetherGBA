@@ -18,7 +18,7 @@ public sealed class Format13AddOffsetToStackPointer
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[13] = 0x03007000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
         cpu.SetNegative(true);
         cpu.SetZero(true);
@@ -48,7 +48,7 @@ public sealed class Format13AddOffsetToStackPointer
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[13] = 0x03007000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();
@@ -69,7 +69,7 @@ public sealed class Format13AddOffsetToStackPointer
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[13] = 0x03007000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();
@@ -90,7 +90,7 @@ public sealed class Format13AddOffsetToStackPointer
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[13] = 0x03007000;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();
@@ -111,7 +111,7 @@ public sealed class Format13AddOffsetToStackPointer
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[13] = 0x03007004;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();
@@ -132,7 +132,7 @@ public sealed class Format13AddOffsetToStackPointer
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000000;
         cpu.Registers[13] = 0x030071fc;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();

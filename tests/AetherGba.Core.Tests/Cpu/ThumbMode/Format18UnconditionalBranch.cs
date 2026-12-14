@@ -17,7 +17,7 @@ public sealed class Format18UnconditionalBranch
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x03000100;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
         cpu.SetNegative(true);
         cpu.SetOverflow(true);
@@ -46,7 +46,7 @@ public sealed class Format18UnconditionalBranch
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000100;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
         cpu.SetCarry(true);
         cpu.SetNegative(true);
         cpu.SetOverflow(true);
@@ -75,7 +75,7 @@ public sealed class Format18UnconditionalBranch
 
         cpu.Reset();
         cpu.Registers.ProgramCounter = 0x02000100;
-        cpu.Registers.Cpsr.ThumbState = true;
+        cpu.Registers.ThumbState = true;
 
         //Act
         cpu.Step();

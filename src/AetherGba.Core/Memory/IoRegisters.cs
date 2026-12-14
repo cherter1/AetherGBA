@@ -7,6 +7,12 @@ namespace AetherGba.Core.Memory;
 
 public sealed class IoRegisters
 {
+    private readonly GbaEventHandler _eventHandler;
+    public IoRegisters(GbaEventHandler eventHandler)
+    {
+        _eventHandler = eventHandler;
+    }
+
     public uint ReadIo32Aligned(uint address)
     {
         if ((address & 3u) != 0)
@@ -288,16 +294,16 @@ public sealed class IoRegisters
             #endregion
             #region Dma
             case 0x040000B0:
-                REG_DMA0SAD = (REG_DMA0SAD & 0xFFFF0000u) | value;
+                _dma.Channels[0].SourceAddress = (_dma.Channels[0].SourceAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000B2:
-                REG_DMA0SAD = (REG_DMA0SAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[0].SourceAddress = (_dma.Channels[0].SourceAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000B4:
-                REG_DMA0DAD = (REG_DMA0DAD & 0xFFFF0000u) | value;
+                _dma.Channels[0].DestinationAddress = (_dma.Channels[0].DestinationAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000B6:
-                REG_DMA0DAD = (REG_DMA0DAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[0].DestinationAddress = (_dma.Channels[0].DestinationAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000B8:
                 REG_DMA0CNT_L = value == 0 ? (ushort)0x4000 : value;
@@ -307,27 +313,42 @@ public sealed class IoRegisters
                 if ((value & 0x8000) != 0)
                 {
                     _dma.Channels[0].Enable();
+                    if ((value & 0x3000) == 0)
+                    {
+                        var wasPending = _dma.HasPendingImmediate;
+                        if (!wasPending)
+                        {
+                            _eventHandler.AddScheduledEvent(new GbaEvent
+                            {
+                                Type = GbaEventType.DmaImmediate,
+                                CycleDue = _eventHandler.CurrentCycle,
+                                EventAction = _dma.RunImmediateDma
+                            });
+                        }
+                        _dma.PendImmMask |= 0b0001;
+                    }
+                    else
+                    {
+                        _dma.PendImmMask &= 0b1110;
+                    }
                 }
                 else
                 {
                     _dma.Channels[0].Enabled = false;
-                }
-                if ((value & 0x8000) != 0)
-                {
-                    //RunDmas(DmaTimingType.Immediately, bus);
+                    _dma.PendImmMask &= 0b1110;
                 }
                 break;
             case 0x040000BC:
-                REG_DMA1SAD = (REG_DMA1SAD & 0xFFFF0000u) | value;
+                _dma.Channels[1].SourceAddress = (_dma.Channels[1].SourceAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000BE:
-                REG_DMA1SAD = (REG_DMA1SAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[1].SourceAddress = (_dma.Channels[1].SourceAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000C0:
-                REG_DMA1DAD = (REG_DMA1DAD & 0xFFFF0000u) | value;
+                _dma.Channels[1].DestinationAddress = (_dma.Channels[1].DestinationAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000C2:
-                REG_DMA1DAD = (REG_DMA1DAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[1].DestinationAddress = (_dma.Channels[1].DestinationAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000C4:
                 REG_DMA1CNT_L = value == 0 ? (ushort)0x4000 : value;
@@ -337,27 +358,42 @@ public sealed class IoRegisters
                 if ((value & 0x8000) != 0)
                 {
                     _dma.Channels[1].Enable();
+                    if ((value & 0x3000) == 0)
+                    {
+                        var wasPending = _dma.HasPendingImmediate;
+                        if (!wasPending)
+                        {
+                            _eventHandler.AddScheduledEvent(new GbaEvent
+                            {
+                                Type = GbaEventType.DmaImmediate,
+                                CycleDue = _eventHandler.CurrentCycle,
+                                EventAction = _dma.RunImmediateDma
+                            });
+                        }
+                        _dma.PendImmMask |= 0b0010;
+                    }
+                    else
+                    {
+                        _dma.PendImmMask &= 0b1101;
+                    }
                 }
                 else
                 {
                     _dma.Channels[1].Enabled = false;
-                }
-                if ((value & 0x8000) != 0)
-                {
-                    //RunDmas(DmaTimingType.Immediately, bus);
+                    _dma.PendImmMask &= 0b1101;
                 }
                 break;
             case 0x040000C8:
-                REG_DMA2SAD = (REG_DMA2SAD & 0xFFFF0000u) | value;
+                _dma.Channels[2].SourceAddress = (_dma.Channels[2].SourceAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000CA:
-                REG_DMA2SAD = (REG_DMA2SAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[2].SourceAddress = (_dma.Channels[2].SourceAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000CC:
-                REG_DMA2DAD = (REG_DMA2DAD & 0xFFFF0000u) | value;
+                _dma.Channels[2].DestinationAddress = (_dma.Channels[2].DestinationAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000CE:
-                REG_DMA2DAD = (REG_DMA2DAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[2].DestinationAddress = (_dma.Channels[2].DestinationAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000D0:
                 REG_DMA2CNT_L = value == 0 ? (ushort)0x4000 : value;
@@ -367,27 +403,42 @@ public sealed class IoRegisters
                 if ((value & 0x8000) != 0)
                 {
                     _dma.Channels[2].Enable();
+                    if ((value & 0x3000) == 0)
+                    {
+                        var wasPending = _dma.HasPendingImmediate;
+                        if (!wasPending)
+                        {
+                            _eventHandler.AddScheduledEvent(new GbaEvent
+                            {
+                                Type = GbaEventType.DmaImmediate,
+                                CycleDue = _eventHandler.CurrentCycle,
+                                EventAction = _dma.RunImmediateDma
+                            });
+                        }
+                        _dma.PendImmMask |= 0b0100;
+                    }
+                    else
+                    {
+                        _dma.PendImmMask &= 0b1011;
+                    }
                 }
                 else
                 {
                     _dma.Channels[2].Enabled = false;
-                }
-                if ((value & 0x8000) != 0)
-                {
-                    //RunDmas(DmaTimingType.Immediately, bus);
+                    _dma.PendImmMask &= 0b1011;
                 }
                 break;
             case 0x040000D4:
-                REG_DMA3SAD = (REG_DMA3SAD & 0xFFFF0000u) | value;
+                _dma.Channels[3].SourceAddress = (_dma.Channels[3].SourceAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000D6:
-                REG_DMA3SAD = (REG_DMA3SAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[3].SourceAddress = (_dma.Channels[3].SourceAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000D8:
-                REG_DMA3DAD = (REG_DMA3DAD & 0xFFFF0000u) | value;
+                _dma.Channels[3].DestinationAddress = (_dma.Channels[3].DestinationAddress & 0xFFFF0000u) | value;
                 break;
             case 0x040000DA:
-                REG_DMA3DAD = (REG_DMA3DAD & 0x0000FFFFu) | (uint)(value << 16);
+                _dma.Channels[3].DestinationAddress = (_dma.Channels[3].DestinationAddress & 0x0000FFFFu) | (uint)(value << 16);
                 break;
             case 0x040000DC:
                 REG_DMA3CNT_L = value;
@@ -397,14 +448,29 @@ public sealed class IoRegisters
                 if ((value & 0x8000) != 0)
                 {
                     _dma.Channels[3].Enable();
+                    if ((value & 0x3000) == 0)
+                    {
+                        var wasPending = _dma.HasPendingImmediate;
+                        if (!wasPending)
+                        {
+                            _eventHandler.AddScheduledEvent(new GbaEvent
+                            {
+                                Type = GbaEventType.DmaImmediate,
+                                CycleDue = _eventHandler.CurrentCycle,
+                                EventAction = _dma.RunImmediateDma
+                            });
+                        }
+                        _dma.PendImmMask |= 0b1000;
+                    }
+                    else
+                    {
+                        _dma.PendImmMask &= 0b0111;
+                    }
                 }
                 else
                 {
                     _dma.Channels[3].Enabled = false;
-                }
-                if ((value & 0x8000) != 0)
-                {
-                    //RunDmas(DmaTimingType.Immediately, bus);
+                    _dma.PendImmMask &= 0b0111;
                 }
                 break;
             #endregion
@@ -499,6 +565,7 @@ public sealed class IoRegisters
             #region Cartridge and System Control
             case 0x04000204:
                 REG_WAITCNT = (ushort)(value & 0x7FFF);
+                GbaBus.HydrateAccessCycles(REG_WAITCNT);
                 break;
             #endregion
             default:
@@ -583,28 +650,28 @@ public sealed class IoRegisters
             0x040000a6 => (ushort)(REG_FIFO_B >> 16),
             #endregion
             #region Dma
-            0x040000B0 => (ushort)REG_DMA0SAD,
-            0x040000B2 => (ushort)(REG_DMA0SAD >> 16),
-            0x040000B4 => (ushort)REG_DMA0DAD,
-            0x040000B6 => (ushort)(REG_DMA0DAD >> 16),
+            0x040000B0 => (ushort)_dma.Channels[0].SourceAddress,
+            0x040000B2 => (ushort)(_dma.Channels[0].SourceAddress >> 16),
+            0x040000B4 => (ushort)_dma.Channels[0].DestinationAddress,
+            0x040000B6 => (ushort)(_dma.Channels[0].DestinationAddress >> 16),
             0x040000B8 => REG_DMA0CNT_L,
             0x040000BA => REG_DMA0CNT_H,
-            0x040000BC => (ushort)REG_DMA1SAD,
-            0x040000Be => (ushort)(REG_DMA1SAD >> 16),
-            0x040000C0 => (ushort)REG_DMA1DAD,
-            0x040000C2 => (ushort)(REG_DMA1DAD >> 16),
+            0x040000BC => (ushort)_dma.Channels[1].SourceAddress,
+            0x040000Be => (ushort)(_dma.Channels[1].SourceAddress >> 16),
+            0x040000C0 => (ushort)_dma.Channels[1].DestinationAddress,
+            0x040000C2 => (ushort)(_dma.Channels[1].DestinationAddress >> 16),
             0x040000C4 => REG_DMA1CNT_L,
             0x040000C6 => REG_DMA1CNT_H,
-            0x040000C8 => (ushort)REG_DMA2SAD,
-            0x040000Ca => (ushort)(REG_DMA2SAD >> 16),
-            0x040000CC => (ushort)REG_DMA2DAD,
-            0x040000Ce => (ushort)(REG_DMA2DAD >> 16),
+            0x040000C8 => (ushort)_dma.Channels[2].SourceAddress,
+            0x040000Ca => (ushort)(_dma.Channels[2].SourceAddress >> 16),
+            0x040000CC => (ushort)_dma.Channels[2].DestinationAddress,
+            0x040000Ce => (ushort)(_dma.Channels[2].DestinationAddress >> 16),
             0x040000D0 => REG_DMA2CNT_L,
             0x040000D2 => REG_DMA2CNT_H,
-            0x040000D4 => (ushort)REG_DMA3SAD,
-            0x040000D6 => (ushort)(REG_DMA3SAD >> 16),
-            0x040000D8 => (ushort)REG_DMA3DAD,
-            0x040000Da => (ushort)(REG_DMA3DAD >> 16),
+            0x040000D4 => (ushort)_dma.Channels[3].SourceAddress,
+            0x040000D6 => (ushort)(_dma.Channels[3].SourceAddress >> 16),
+            0x040000D8 => (ushort)_dma.Channels[3].DestinationAddress,
+            0x040000Da => (ushort)(_dma.Channels[3].DestinationAddress >> 16),
             0x040000DC => REG_DMA3CNT_L,
             0x040000DE => REG_DMA3CNT_H,
             #endregion
